@@ -181,6 +181,10 @@ cargo build --release
 
 The binary is `target/release/corrent` (`corrent.exe` on Windows).
 
+`cargo xtask install` builds the same release and copies `corrent`, `correntd` and `corrent-mpvw`
+into `~/.local/bin` (`--dir <folder>` for another place, `--no-build` to copy what is already
+built). The previous `corrent` stays beside it as `corrent.old`; nothing is stopped or started.
+
 - **Windows:** MSVC toolchain. NASM is used if available; otherwise prebuilt objects are used.
 - **Linux:** a C compiler plus the usual windowing libraries (`libxkbcommon`, Wayland/X11).
   The tray icon uses the D-Bus StatusNotifierItem protocol and needs no GTK.

@@ -29,6 +29,7 @@ librqbit 9.0.1 engine. Goal: full-featured, beautiful, stable, easy to use, full
 ```sh
 cargo build                 # debug; needs Node 20.19+ (crates/corrent-server/build.rs builds web/ into web/dist, not committed; CORRENT_SKIP_WEB_BUILD=1 keeps the existing one)
 cargo build --release       # target/release/corrent.exe (owner runs this build)
+cargo xtask install [--no-build] [--dir <folder>]   # release build copied into ~/.local/bin (xtask/src/main.rs); only the owner runs it without --dir
 powershell -File scripts/fetch-libmpv.ps1   # once: libmpv-2.dll into .cache/libmpv; build.rs copies it next to the exe
 cargo test --workspace      # unit + loopback engine integration tests (crates/corrent-core/src/engine/e2e_tests.rs)
 cargo test -p corrent-core --features testkit --test durability -- --ignored --nocapture   # kill at every write (~2 min)
@@ -70,7 +71,8 @@ Nothing has run on real Linux/macOS yet — `docs/PLATFORM-TESTING.md` is the ch
 ## Architecture
 
 ```
-Cargo workspace: the root package is the `corrent` GUI; library crates live in `crates/`.
+Cargo workspace: the root package is the `corrent` GUI; library crates live in `crates/`;
+`xtask/` holds developer tasks (`cargo xtask`, alias in `.cargo/config.toml`; no dependencies).
 src/main.rs                 CLI flags, single-instance negotiation, tokio runtime, run_native
 crates/corrent-core/src/    Everything without UI (the GUI and the server both use it):
   engine/actor.rs           Actor task owning the librqbit Session; commands in, ArcSwap<Snapshot> out;
