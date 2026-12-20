@@ -4,7 +4,7 @@ Thanks for helping! Bug reports, translations and pull requests are all welcome.
 
 ## Building
 
-Rust 1.96 or newer (see the README for platform notes):
+Rust 1.97 or newer (see the README for platform notes):
 
 ```sh
 cargo build

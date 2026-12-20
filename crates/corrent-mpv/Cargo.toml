@@ -2,7 +2,7 @@
 name = "corrent-mpv"
 version = "0.6.5"
 edition = "2024"
-rust-version = "1.96"
+rust-version = "1.97"
 description = "Runtime-loaded libmpv bindings for Corrent (playback, probing, encoding)"
 license = "MIT OR Apache-2.0"
 publish = false
@@ -11,17 +11,17 @@ publish = false
 workspace = true
 
 [dependencies]
-libloading = "0.9"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tracing = "0.1"
+libloading = "0.9.1"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tracing = "0.1.45"
 
 # The offscreen OpenGL context of the shader tests (`test_gl`).
 [target.'cfg(target_os = "linux")'.dev-dependencies]
-glutin = { version = "0.32", default-features = false, features = ["egl"] }
+glutin = { version = "0.32.3", default-features = false, features = ["egl"] }
 
 [dev-dependencies]
 corrent-core = { path = "../corrent-core" }
-glow = "0.17"
-eframe = { version = "=0.36.2", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
-image = { version = "0.25", default-features = false, features = ["png"] }
+glow = "0.18.0"
+eframe = { version = "=0.38.1", default-features = false, features = ["glow", "default_fonts", "x11", "wayland"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }

@@ -187,7 +187,7 @@ impl CorrentApp {
         let mut open = true;
         let mut stop: Option<String> = None;
         egui::Window::new(RichText::new(format!("{}  {}", icons::GAUGE, t!("Streaming performance"))).strong())
-            .id(Id::new("performance_window"))
+            .id(Id::unique("performance_window"))
             .open(&mut open)
             .collapsible(false)
             .default_size(vec2(600.0, 640.0))

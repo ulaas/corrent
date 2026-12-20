@@ -46,7 +46,7 @@ fn the_deepest_accepted_value_fits_a_small_stack() {
         assert!(dyn_from_bytes::<ByteBufOwned>(&ok).is_ok());
         assert!(dyn_from_bytes::<ByteBufOwned>(&too_deep).is_err());
         let msg = format!("{:#}", dyn_from_bytes::<ByteBufOwned>(&too_deep).unwrap_err());
-        assert!(msg.contains("nested more than"), "{msg}");
+        assert!(msg.contains("nesting depth exceeds the limit"), "{msg}");
     });
 }
 

@@ -367,9 +367,14 @@ fn dir_row<'a>(
         }
     }
     ui.label(RichText::new(icons::FOLDER).color(p.warn));
+    let mut name_id = None;
     row_tail(ui, p, dir.size, show_done.then_some(done), None, |ui| {
-        ui.add(egui::Label::new(RichText::new(&dir.name).color(p.text)).truncate());
+        name_id = Some(ui.add(egui::Label::new(RichText::new(&dir.name).color(p.text)).truncate()).id);
     });
+    // The checkbox is named by the folder's name after it (screen readers, accessibility checks).
+    if let Some(id) = name_id {
+        cb.labelled_by(id);
+    }
     arrow.clicked()
 }
 
@@ -386,7 +391,8 @@ fn file_row<'a>(
     let name = e.components.get(file.at..).unwrap_or_default().join("/");
     ui.add_space(INDENT);
     let mut on = e.checked;
-    if ui.add_enabled(editable, egui::Checkbox::new(&mut on, "")).changed() {
+    let cb = ui.add_enabled(editable, egui::Checkbox::new(&mut on, ""));
+    if cb.changed() {
         change.set.push((e.index, on));
     }
     if e.streaming {
@@ -396,9 +402,14 @@ fn file_row<'a>(
         let own = e.components.last().map(String::as_str).unwrap_or(&name);
         ui.label(RichText::new(file_icon(own)).color(p.text_dim));
     }
+    let mut name_id = None;
     row_tail(ui, p, e.len, e.done, e.priority, |ui| {
-        ui.add(egui::Label::new(RichText::new(&name).color(if on { p.text } else { p.text_mute })).truncate());
+        let color = if on { p.text } else { p.text_mute };
+        name_id = Some(ui.add(egui::Label::new(RichText::new(&name).color(color)).truncate()).id);
     });
+    if let Some(id) = name_id {
+        cb.labelled_by(id);
+    }
 }
 
 /// The end of a row (size, progress, priority) at the right edge, then `name` in the width that
@@ -421,7 +432,7 @@ fn row_tail(ui: &mut Ui, p: &Palette, len: u64, done: Option<u64>, priority: Opt
             );
             super::widgets::progress_bar(
                 ui,
-                Id::new(("ft", len, d)),
+                Id::unique(("ft", len, d)),
                 frac,
                 if frac >= 1.0 { p.success } else { p.accent },
                 p.bg3,
@@ -499,7 +510,7 @@ mod tests {
         let on = [true, true, true];
         let e = |i| entry(&comps, &on, i);
         let mut s = TreeState::default();
-        s.prepare(Id::new("t"), 3, &e, "");
+        s.prepare(Id::unique("t"), 3, &e, "");
         s.update_visible();
         assert_eq!(visible_names(&s), ["a/", "b/", "file1", "file0", "file2"]);
         assert_eq!(s.rows[2].depth, 2, "y.txt is two folders down");
@@ -512,10 +523,10 @@ mod tests {
         s.update_visible();
         assert_eq!(visible_names(&s), ["a/", "file2"]);
         // A filter opens everything without forgetting what was closed.
-        s.prepare(Id::new("t"), 3, &e, "y.txt");
+        s.prepare(Id::unique("t"), 3, &e, "y.txt");
         s.update_visible();
         assert_eq!(visible_names(&s), ["a/", "b/", "file1"]);
-        s.prepare(Id::new("t"), 3, &e, "");
+        s.prepare(Id::unique("t"), 3, &e, "");
         s.update_visible();
         assert_eq!(visible_names(&s), ["a/", "file2"]);
     }
@@ -526,7 +537,7 @@ mod tests {
         let on = [true, false, true];
         let e = |i| entry(&comps, &on, i);
         let mut s = TreeState::default();
-        s.prepare(Id::new("t"), 3, &e, "");
+        s.prepare(Id::unique("t"), 3, &e, "");
         s.update_live(&e);
         // a: x.txt (index 0, on) and b/y.txt (index 1, off).
         assert_eq!(s.dirs[0].name, "a");
@@ -546,12 +557,12 @@ mod tests {
             entry(&comps, &on, i)
         };
         let mut s = TreeState::default();
-        s.prepare(Id::new("t"), 3, &e, "");
+        s.prepare(Id::unique("t"), 3, &e, "");
         let first = built.get();
         assert!(first > 0);
-        s.prepare(Id::new("t"), 3, &e, "");
+        s.prepare(Id::unique("t"), 3, &e, "");
         assert_eq!(built.get(), first, "same torrent, same filter");
-        s.prepare(Id::new("t"), 3, &e, "x");
+        s.prepare(Id::unique("t"), 3, &e, "x");
         assert!(built.get() > first);
     }
 }
@@ -599,9 +610,12 @@ mod depth_tests {
                 };
                 let p = crate::ui::theme::Palette::dark(egui::Color32::from_rgb(0x4a, 0x9e, 0xff));
                 let mut state = TreeState::default();
-                let mut h = egui_kittest::Harness::builder().with_size(egui::vec2(800.0, 3000.0)).build_ui(|ui| {
-                    show(ui, &p, &mut state, Id::new("tree"), 1, &e, "", false, f32::INFINITY);
-                });
+                let mut h = egui_kittest::Harness::builder()
+                    .with_size(egui::vec2(800.0, 3000.0))
+                    .with_context_setup(crate::ui::theme::install_fonts)
+                    .build_ui(|ui| {
+                        show(ui, &p, &mut state, Id::unique("tree"), 1, &e, "", false, f32::INFINITY);
+                    });
                 h.run();
                 // The rest of the path is on the file's row.
                 let rest = comps[MAX_TREE_DEPTH..].join("/");

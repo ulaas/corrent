@@ -478,11 +478,11 @@ pub fn palette(ctx: &Context, a: &Appearance) -> Palette {
 
 /// Whether `install_fonts` ran for this context (fonts apply from the next frame on).
 pub fn fonts_installed(ctx: &Context) -> bool {
-    ctx.data(|d| d.get_temp::<bool>(egui::Id::new("corrent_fonts_installed"))).unwrap_or(false)
+    ctx.data(|d| d.get_temp::<bool>(egui::Id::unique("corrent_fonts_installed"))).unwrap_or(false)
 }
 
 pub fn install_fonts(ctx: &Context) {
-    ctx.data_mut(|d| d.insert_temp(egui::Id::new("corrent_fonts_installed"), true));
+    ctx.data_mut(|d| d.insert_temp(egui::Id::unique("corrent_fonts_installed"), true));
     let mut fonts = FontDefinitions::default();
     fonts.font_data.insert(
         "Inter".into(),
@@ -557,7 +557,7 @@ fn style(s: &mut egui::Style, p: &Palette, a: &Appearance) {
     v.window_fill = p.bg2;
     v.extreme_bg_color = p.bg0;
     v.faint_bg_color = p.bg2;
-    v.code_bg_color = p.bg0;
+    v.code.bg_color = p.bg0;
     v.override_text_color = Some(p.text);
     v.weak_text_color = Some(p.text_dim);
     v.hyperlink_color = p.accent;
@@ -578,7 +578,8 @@ fn style(s: &mut egui::Style, p: &Palette, a: &Appearance) {
         bg_fill: p.accent.gamma_multiply(if p.dark { 0.35 } else { 0.2 }),
         stroke: Stroke::new(1.0, p.text),
     };
-    v.striped = false;
+    v.grid.striped = false;
+    v.table.striped = false;
     v.slider_trailing_fill = true;
     v.handle_shape = HandleShape::Circle;
     v.window_highlight_topmost = false;

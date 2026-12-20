@@ -116,7 +116,7 @@ impl CorrentApp {
         }
         let mut close = false;
         let mut choose: Option<(Profile, Option<String>)> = None;
-        let r = egui::Modal::new(Id::new("profiles")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("profiles")).show(ctx, |ui| {
             ui.set_width(420.0);
             match pk.pin_for.clone() {
                 None => {

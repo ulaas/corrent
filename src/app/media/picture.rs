@@ -429,12 +429,15 @@ mod tests {
 
     fn harness_with(pb: Playback, caps: Caps) -> Harness<'static, Playback> {
         let p = crate::ui::theme::Palette::dark(Color32::BLUE);
-        Harness::builder().with_size(vec2(360.0, 1800.0)).build_ui_state(
-            move |ui, pb: &mut Playback| {
-                sheet(ui, &Tone::theme(&p), pb, caps, false);
-            },
-            pb,
-        )
+        Harness::builder()
+            .with_size(vec2(360.0, 1800.0))
+            .with_context_setup(crate::ui::theme::install_fonts)
+            .build_ui_state(
+                move |ui, pb: &mut Playback| {
+                    sheet(ui, &Tone::theme(&p), pb, caps, false);
+                },
+                pb,
+            )
     }
 
     fn harness(pb: Playback) -> Harness<'static, Playback> {

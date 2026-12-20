@@ -247,7 +247,7 @@ impl CorrentApp {
         }
         let facts = about_facts(&self.paths);
         let (mut update, mut check, mut copy, mut close) = (false, false, false, false);
-        let r = egui::Modal::new(Id::new("about")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("about")).show(ctx, |ui| {
             ui.set_width(440.0);
             ui.horizontal(|ui| {
                 let tex = self.app_icon_texture(ctx);
@@ -374,7 +374,7 @@ impl CorrentApp {
         ];
         let mut open = true;
         egui::Window::new(RichText::new(format!("{}  {}", icons::KEYBOARD, t!("Keyboard shortcuts"))).strong())
-            .id(Id::new("shortcuts_window"))
+            .id(Id::unique("shortcuts_window"))
             .open(&mut open)
             .collapsible(false)
             .resizable(false)
@@ -412,7 +412,7 @@ impl CorrentApp {
         let s = &snap.session;
         let mut open = true;
         egui::Window::new(RichText::new(format!("{}  {}", icons::CHART_BAR, t!("Statistics"))).strong())
-            .id(Id::new("stats_window"))
+            .id(Id::unique("stats_window"))
             .open(&mut open)
             .resizable(false)
             .collapsible(false)
@@ -457,7 +457,7 @@ impl CorrentApp {
         }
         let mut open = true;
         egui::Window::new(RichText::new(format!("{}  {}", icons::SCROLL, t!("Log"))).strong())
-            .id(Id::new("log_window"))
+            .id(Id::unique("log_window"))
             .open(&mut open)
             .default_size(vec2(760.0, 420.0))
             .collapsible(false)

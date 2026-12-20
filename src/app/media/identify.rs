@@ -66,7 +66,7 @@ impl CorrentApp {
         let mut close = false;
         let mut search = false;
         let mut apply: Option<Candidate> = None;
-        let r = egui::Modal::new(Id::new("identify")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("identify")).show(ctx, |ui| {
             ui.set_width(600.0);
             ui.label(RichText::new(format!("{}  {}", icons::MAGNIFYING_GLASS, t!("Identify"))).strong().size(16.0));
             ui.label(RichText::new(t!("Search the metadata providers, then pick the right one.")).small().color(p.text_dim));

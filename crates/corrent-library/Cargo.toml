@@ -2,7 +2,7 @@
 name = "corrent-library"
 version = "0.6.5"
 edition = "2024"
-rust-version = "1.96"
+rust-version = "1.97"
 description = "Corrent's media library: scanning, parsing, probing, tags, artwork, search, watch state"
 license = "MIT OR Apache-2.0"
 publish = false
@@ -15,20 +15,20 @@ corrent-db = { path = "../corrent-db" }
 corrent-mpv = { path = "../corrent-mpv" }
 corrent-proto = { path = "../corrent-proto" }
 corrent-i18n = { path = "../corrent-i18n" }
-tokio = { version = "1.53", features = ["rt", "sync", "process", "time", "macros"] }
-futures-util = { version = "0.3", default-features = false, features = ["std"] }
-notify = { version = "8", default-features = false, features = ["macos_fsevent"] }
-lofty = "0.25"
+tokio = { version = "1.55.0", features = ["rt", "sync", "process", "time", "macros"] }
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+notify = { version = "9.0.1", default-features = false, features = ["macos_fsevent"] }
+lofty = "0.26.0"
 quick-xml = "=0.42.0"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tracing = "0.1"
-image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
-aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tracing = "0.1.45"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+aws-lc-rs = { version = "1.20.0", default-features = false, features = ["aws-lc-sys"] }
 
 [target."cfg(windows)".dependencies]
-aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
+aws-lc-rs = { version = "1.20.0", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
 
 [dev-dependencies]
 corrent-fuzz = { path = "../corrent-fuzz" }
-tokio = { version = "1.53", features = ["rt-multi-thread", "macros", "process", "time"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "process", "time"] }

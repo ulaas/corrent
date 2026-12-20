@@ -189,7 +189,7 @@ fn escape_keeps_the_selection_for_menus_and_dialogs() {
     assert!(h.state().selected.contains(&InfoHash([1; 20])), "a dialog's Escape keeps the selection");
     // And leaving the search box, which also empties it.
     h.state_mut().search = "alp".into();
-    h.state().ctx.memory_mut(|m| m.request_focus(egui::Id::new("search_box")));
+    h.state().ctx.memory_mut(|m| m.request_focus(egui::Id::unique("search_box")));
     h.run_steps(3);
     h.key_press(egui::Key::Escape);
     h.run_steps(3);
@@ -564,7 +564,7 @@ fn moving_through_the_list_with_the_keyboard() {
         egui::Event::Key { key: Key::Slash, physical_key: None, pressed: true, repeat: false, modifiers: M::NONE };
     h.input_mut().events.extend([slash, egui::Event::Text("/".into())]);
     h.run_steps(2);
-    assert_eq!(h.state().ctx.memory(|m| m.focused()), Some(egui::Id::new("search_box")));
+    assert_eq!(h.state().ctx.memory(|m| m.focused()), Some(egui::Id::unique("search_box")));
     assert_eq!(h.state().search, "", "the search stays empty");
 }
 
@@ -1437,6 +1437,7 @@ fn perf_50k_grid() {
             delta: egui::vec2(0.0, -if frame % 50 == 0 { 20_000.0 } else { 400.0 }),
             modifiers: egui::Modifiers::NONE,
             phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Unknown,
         });
         let t = Instant::now();
         h.step();
@@ -1778,7 +1779,7 @@ fn identify_dialog_searches_and_explains_missing_keys() {
     // Clicked until it closes: a click while the modal is still opening can be lost (under a
     // loaded gate).
     step_until(&mut h, "the dialog to close", |h| {
-        if let Some(b) = h.query_by_label("Close") {
+        if let Some(b) = h.query_by_role_and_label(egui::Role::Button, "Close") {
             b.click();
         }
         h.query_by_label_contains("Nothing found").is_none()
@@ -2149,7 +2150,7 @@ fn playing_without_mpv_offers_to_get_it() {
         assert!(h.query_all_by_label_contains("Download").count() >= 1);
         h.get_by_label("Cancel").click();
     } else {
-        h.get_by_label("Close").click();
+        h.get_by_role_and_label(egui::Role::Button, "Close").click();
     }
     h.run_steps(2);
     assert!(h.state().get_mpv.is_none(), "the dialog closes without downloading");
@@ -2243,7 +2244,7 @@ fn the_logo_opens_about_with_build_facts_and_the_update_check() {
     assert!(text.starts_with(&format!("Corrent\nVersion: {}\nCommit: ", env!("CARGO_PKG_VERSION"))), "{text}");
     assert!(text.contains("\nData: "), "{text}");
 
-    h.get_by_label("Close").click();
+    h.get_by_role_and_label(egui::Role::Button, "Close").click();
     h.run_steps(3);
     assert!(!h.state().extras.about);
 }
@@ -2262,7 +2263,7 @@ fn a_package_managed_copy_is_told_how_to_update_and_downloads_nothing() {
     h.get_by_label("scoop update corrent");
     h.get_by_label("Open the release page");
     assert_eq!(h.state().update.dialog(), (true, false), "told how; nothing is downloaded");
-    h.get_by_label("Close").click();
+    h.get_by_role_and_label(egui::Role::Button, "Close").click();
     h.run_steps(3);
     assert_eq!(h.state().update.dialog(), (false, false));
 
@@ -2273,7 +2274,7 @@ fn a_package_managed_copy_is_told_how_to_update_and_downloads_nothing() {
         h.run_steps(3);
         h.get_by_label("Open the release page");
         assert_eq!(h.state().update.dialog(), (true, false));
-        h.get_by_label("Close").click();
+        h.get_by_role_and_label(egui::Role::Button, "Close").click();
         h.run_steps(3);
     }
 }

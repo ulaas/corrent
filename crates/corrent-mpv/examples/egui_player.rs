@@ -303,6 +303,8 @@ impl eframe::App for App {
             );
         });
 
+        // Set by the screenshot callback once the PNG is written.
+        static SHOT_SAVED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
         if let Some(path) = self.shot.clone() {
             if !self.shot_sent && self.started.elapsed().as_secs_f32() > self.secs {
                 let mut sorted = self.frame_ms.clone();
@@ -322,20 +324,16 @@ impl eframe::App for App {
                         eprintln!("{p} = {:?}", mpv.get(p));
                     }
                 });
-                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
+                ctx.request_screenshot(move |img| {
+                    let [w, h] = img.resolution();
+                    let bytes = img.as_raw();
+                    image::save_buffer(&path, bytes, w as u32, h as u32, image::ColorType::Rgba8).expect("save png");
+                    eprintln!("saved {path}");
+                    SHOT_SAVED.store(true, std::sync::atomic::Ordering::Release);
+                });
                 self.shot_sent = true;
             }
-            let shot = ctx.input(|i| {
-                i.raw.events.iter().find_map(|e| match e {
-                    egui::Event::Screenshot { image, .. } => Some(image.clone()),
-                    _ => None,
-                })
-            });
-            if let Some(img) = shot {
-                let [w, h] = img.size;
-                let bytes: Vec<u8> = img.pixels.iter().flat_map(|c| c.to_array()).collect();
-                image::save_buffer(&path, &bytes, w as u32, h as u32, image::ColorType::Rgba8).expect("save png");
-                eprintln!("saved {path}");
+            if SHOT_SAVED.load(std::sync::atomic::Ordering::Acquire) {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
             ctx.request_repaint();

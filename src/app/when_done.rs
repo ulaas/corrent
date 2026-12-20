@@ -60,7 +60,7 @@ impl CorrentApp {
         let action = self.when_done.action;
         let mut cancel = false;
         let mut now = left.is_zero();
-        egui::Modal::new(Id::new("when_done")).show(ctx, |ui| {
+        egui::Modal::new(Id::unique("when_done")).show(ctx, |ui| {
             ui.set_width(420.0);
             ui.horizontal(|ui| {
                 ui.label(RichText::new(icons::POWER).size(22.0).color(p.accent));

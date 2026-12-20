@@ -323,7 +323,7 @@ impl CorrentApp {
             self.open_settings();
         }
         if consume(sc(Modifiers::COMMAND, Key::F)) {
-            ctx.memory_mut(|m| m.request_focus(egui::Id::new("search_box")));
+            ctx.memory_mut(|m| m.request_focus(egui::Id::unique("search_box")));
         }
         if consume(sc(Modifiers::COMMAND, Key::I)) {
             self.prefs.show_details = !self.prefs.show_details;
@@ -403,7 +403,7 @@ impl CorrentApp {
             self.selected.clear();
         }
         if consume(sc(Modifiers::NONE, Key::Slash)) {
-            ctx.memory_mut(|m| m.request_focus(egui::Id::new("search_box")));
+            ctx.memory_mut(|m| m.request_focus(egui::Id::unique("search_box")));
             // The key comes with its text, which the box (focused from this frame on) would type.
             ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(t) if t == "/")));
         }

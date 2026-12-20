@@ -212,7 +212,7 @@ pub fn decode_blurhash(hash: &str, w: usize, h: usize) -> Option<ColorImage> {
             px.push(egui::Color32::from_rgb(linear_to_srgb(c[0]), linear_to_srgb(c[1]), linear_to_srgb(c[2])));
         }
     }
-    Some(ColorImage { size: [w, h], pixels: px, source_size: egui::vec2(w as f32, h as f32) })
+    Some(ColorImage::new([w, h], px).with_source_size(egui::vec2(w as f32, h as f32)))
 }
 
 #[cfg(test)]
@@ -223,7 +223,7 @@ mod tests {
     fn decodes_the_reference_hash() {
         // The example from blurha.sh.
         let img = decode_blurhash("LEHV6nWB2yk8pyo0adR*.7kCMdnj", 8, 8).unwrap();
-        assert_eq!(img.size, [8, 8]);
+        assert_eq!(img.resolution(), [8, 8]);
         assert!(decode_blurhash("short", 8, 8).is_none());
         assert!(decode_blurhash("LEHV6nWB2yk8pyo0adR*.7kCMdn", 8, 8).is_none(), "wrong length");
     }

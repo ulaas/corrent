@@ -409,7 +409,7 @@ impl CorrentApp {
         let mut pick = false;
         let categories: Vec<String> = self.snap.categories.keys().cloned().collect();
         let auto = self.settings.rss.auto_download;
-        let resp = egui::Modal::new(Id::new("rss_rules")).show(ctx, |ui| {
+        let resp = egui::Modal::new(Id::unique("rss_rules")).show(ctx, |ui| {
             ui.set_width(860.0_f32.min(ctx.content_rect().width() - 60.0));
             ui.horizontal(|ui| {
                 ui.label(RichText::new(icons::FUNNEL).size(20.0).color(p.accent));

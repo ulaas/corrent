@@ -84,7 +84,7 @@ fn stream_bar(ui: &mut Ui, p: &Palette, s: &StreamView, height: f32) -> egui::Re
 
 fn state_badge(ui: &mut Ui, p: &Palette, s: StreamState) {
     let r = badge(ui, state_label(s), state_color(s, p));
-    r.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, state_label(s)));
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, state_label(s)));
     r.on_hover_text(state_hint(s));
 }
 
@@ -137,7 +137,7 @@ impl CorrentApp {
         let session = &snap.session;
         let mut open = true;
         egui::Window::new(RichText::new(format!("{}  {}", icons::PLAY_CIRCLE, t!("Streaming"))).strong())
-            .id(Id::new("streams_window"))
+            .id(Id::unique("streams_window"))
             .open(&mut open)
             .collapsible(false)
             .default_size(vec2(560.0, 620.0))

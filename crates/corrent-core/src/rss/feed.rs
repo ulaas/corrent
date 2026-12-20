@@ -41,7 +41,7 @@ pub fn parse(bytes: &[u8], url: &str) -> Result<ParsedFeed, String> {
                 title,
                 torrent,
                 page,
-                published: e.published.or(e.updated).map(|d| d.timestamp()),
+                published: e.published.or(e.updated).map(|d| d.timestamp().as_second()),
                 size,
             }
         })

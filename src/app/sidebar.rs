@@ -93,7 +93,7 @@ pub(super) fn row(
 ) -> egui::Response {
     let h = 28.0;
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
-    resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, label));
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, label));
     crate::ui::widgets::focus_ring(ui, &resp, p, 7);
     let hover =
         crate::ui::motion::toggle(ui.ctx(), resp.id.with("hov"), resp.hovered() || selected, crate::ui::motion::MICRO);

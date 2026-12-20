@@ -21,7 +21,7 @@ impl CorrentApp {
     /// take precedence over this background interaction.
     pub(super) fn titlebar_background(&mut self, ui: &mut Ui) {
         let rect = ui.max_rect();
-        let bg = ui.interact(rect, Id::new("titlebar_drag"), Sense::click_and_drag());
+        let bg = ui.interact(rect, Id::unique("titlebar_drag"), Sense::click_and_drag());
         if bg.drag_started_by(egui::PointerButton::Primary) {
             ui.ctx().send_viewport_cmd(ViewportCommand::StartDrag);
         }
@@ -45,7 +45,8 @@ impl CorrentApp {
             );
         });
         let rect = inner.response.rect.expand2(vec2(5.0, 3.0));
-        let r = ui.interact(rect, Id::new("titlebar_logo"), Sense::click()).on_hover_cursor(CursorIcon::PointingHand);
+        let r =
+            ui.interact(rect, Id::unique("titlebar_logo"), Sense::click()).on_hover_cursor(CursorIcon::PointingHand);
         let t = crate::ui::motion::toggle(ui.ctx(), r.id, r.hovered() || r.has_focus(), crate::ui::motion::MICRO);
         if t > 0.0 {
             ui.painter().set(hover, egui::Shape::rect_filled(rect, CornerRadius::same(7), p.bg3.gamma_multiply(t)));
@@ -101,7 +102,7 @@ impl CorrentApp {
             // Windows 11 draws its own rounded border; only the resize handles are needed.
             return self.resize_handles(ctx, rect);
         }
-        let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, Id::new("window_border")));
+        let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, Id::unique("window_border")));
         painter.rect_stroke(
             rect.shrink(0.5),
             CornerRadius::ZERO,

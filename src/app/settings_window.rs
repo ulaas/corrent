@@ -193,7 +193,7 @@ struct RowSearch {
 }
 
 fn row_search_id() -> Id {
-    Id::new("settings_row_search")
+    Id::unique("settings_row_search")
 }
 
 /// A row matches when every word is in its label or help text.
@@ -255,7 +255,7 @@ pub fn toggle_switch(ui: &mut Ui, p: &Palette, on: &mut bool) -> egui::Response 
         resp.mark_changed();
     }
     let value = *on;
-    resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, true, value, ""));
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, value, ""));
     let t = crate::ui::motion::toggle(ui.ctx(), resp.id, *on, crate::ui::motion::MICRO);
     let bg = p.bg3.lerp_to_gamma(p.accent, t);
     ui.painter().rect_filled(rect, egui::CornerRadius::same(10), bg);
@@ -377,7 +377,7 @@ impl CorrentApp {
         let Some(mut draft) = self.settings_draft.take() else { return };
         let mut close = false;
         let mut apply = false;
-        let resp = egui::Modal::new(Id::new("settings_modal"))
+        let resp = egui::Modal::new(Id::unique("settings_modal"))
             .frame(
                 egui::Frame::new()
                     .fill(p.bg1)

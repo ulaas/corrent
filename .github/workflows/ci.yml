@@ -69,10 +69,10 @@ jobs:
     runs-on: ubuntu-latest
     # rust-toolchain.toml pins the newest stable; this job checks rust-version.
     env:
-      RUSTUP_TOOLCHAIN: "1.96"
+      RUSTUP_TOOLCHAIN: "1.97"
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.96
+      - uses: dtolnay/rust-toolchain@1.97
       - uses: Swatinem/rust-cache@v2
       # The server's build script builds the web client (crates/corrent-server/build.rs).
       - uses: actions/setup-node@v4

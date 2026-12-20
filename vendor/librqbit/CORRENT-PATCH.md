@@ -1,6 +1,6 @@
-# Vendored librqbit 9.0.1
+# Vendored librqbit 9.1.0
 
-Unmodified copy of `librqbit` 9.0.1 from crates.io (without the `webui/` sources, which are only
+Unmodified copy of `librqbit` 9.1.0 from crates.io (without the `webui/` sources and `examples/`, which are only
 used by the `webui`/`http-api` features Corrent doesn't enable), plus runtime controls on
 `ManagedTorrent` (search for `CORRENT PATCH`):
 

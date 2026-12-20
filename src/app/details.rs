@@ -64,7 +64,7 @@ impl CorrentApp {
             }
             if let Some(rect) = underline {
                 // Slide the indicator to the selected tab.
-                let id = egui::Id::new("details_tab_underline");
+                let id = egui::Id::unique("details_tab_underline");
                 let left =
                     crate::ui::motion::value(ui.ctx(), id.with("l"), rect.left() + 4.0, crate::ui::motion::PANEL);
                 let right =
@@ -139,7 +139,7 @@ impl CorrentApp {
                     ui.add_space(4.0);
                     widgets::progress_bar(
                         ui,
-                        egui::Id::new(("dpb", t.hash)),
+                        egui::Id::unique(("dpb", t.hash)),
                         t.progress,
                         color,
                         p.bg3,
@@ -319,7 +319,7 @@ impl CorrentApp {
             })
         };
         {
-            let id = egui::Id::new(("files", t.hash));
+            let id = egui::Id::unique(("files", t.hash));
             let (tree, filter) = (&mut self.file_tree, &self.file_filter);
             let change = file_tree::show(ui, p, tree, id, d.files.len(), &entry, filter, true, f32::INFINITY);
             if let Some(ch) = change {

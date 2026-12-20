@@ -173,7 +173,7 @@ The torrent side is a complete client of its own, also usable without any librar
 
 ## Building
 
-Requires Rust 1.96 or newer.
+Requires Rust 1.97 or newer.
 
 ```sh
 cargo build --release

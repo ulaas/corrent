@@ -121,7 +121,7 @@ impl CorrentApp {
             None => {}
         }
         let (mut start, mut close) = (false, false);
-        let r = egui::Modal::new(Id::new("get_mpv")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("get_mpv")).show(ctx, |ui| {
             ui.set_width(460.0);
             ui.label(RichText::new(t!("Get mpv for playback")).strong().size(16.0).color(p.text));
             ui.add_space(4.0);
@@ -187,7 +187,7 @@ impl CorrentApp {
                     ui.label(RichText::new(text).small().color(p.text_dim));
                     ui.add_space(4.0);
                     let w = ui.available_width();
-                    widgets::progress_bar(ui, Id::new("get_mpv_bar"), frac, p.accent, p.bg3, 6.0, w, false, true);
+                    widgets::progress_bar(ui, Id::unique("get_mpv_bar"), frac, p.accent, p.bg3, 6.0, w, false, true);
                     ui.add_space(8.0);
                     if secondary_button(ui, t!("Cancel")).clicked() {
                         cancel.store(true, Ordering::Relaxed);

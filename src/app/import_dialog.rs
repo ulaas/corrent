@@ -87,7 +87,7 @@ impl CorrentApp {
         let mut import = false;
         let mut pick = false;
         let busy_picker = self.picker_busy();
-        let resp = egui::Modal::new(Id::new("import")).show(ctx, |ui| {
+        let resp = egui::Modal::new(Id::unique("import")).show(ctx, |ui| {
             ui.set_width(620.0_f32.min(ctx.content_rect().width() - 60.0));
             ui.horizontal(|ui| {
                 ui.label(RichText::new(icons::ARROW_SQUARE_IN).size(20.0).color(p.accent));

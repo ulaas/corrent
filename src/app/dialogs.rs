@@ -505,7 +505,7 @@ impl CorrentApp {
         };
         let mut keep = true;
         let mut next: Option<Modal> = None;
-        let resp = egui::Modal::new(Id::new("modal")).frame(modal_frame(p)).show(ctx, |ui| {
+        let resp = egui::Modal::new(Id::unique("modal")).frame(modal_frame(p)).show(ctx, |ui| {
             let mut modal = modal;
             widgets::modal_body(ui, |ui| match &mut modal {
                 Modal::Magnet { text } => {
@@ -996,7 +996,7 @@ impl CorrentApp {
         let picker_busy = self.picker_busy();
         let mut browse_req = false;
 
-        let resp = egui::Modal::new(Id::new("add_dialog")).frame(modal_frame(p)).show(ctx, |ui| {
+        let resp = egui::Modal::new(Id::unique("add_dialog")).frame(modal_frame(p)).show(ctx, |ui| {
             widgets::modal_body(ui, |ui| {
                 ui.set_width(widgets::modal_width(ui.ctx(), 820.0));
                 ui.horizontal(|ui| {
@@ -1175,7 +1175,7 @@ impl CorrentApp {
                                             ui,
                                             p,
                                             &mut d.tree,
-                                            Id::new(("addtree", d.req)),
+                                            Id::unique(("addtree", d.req)),
                                             pv.files.len(),
                                             &entry,
                                             &d.filter,

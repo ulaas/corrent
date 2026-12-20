@@ -1737,8 +1737,14 @@ impl Player {
         let ctx = ui.ctx().clone();
         let mut close = false;
         let mut pick = false;
-        let (area, ()) =
-            glass::panel(&ctx, ui.id().with(("panel-area", panel as u8)), anchor, width, &backdrop, &tone, |ui| {
+        let (area, ()) = glass::panel(
+            &ctx,
+            ui.scope_id().with(("panel-area", panel as u8)),
+            anchor,
+            width,
+            &backdrop,
+            &tone,
+            |ui| {
                 close = glass::header(ui, &tone, title);
                 ui.add_space(4.0);
                 // The minimum too: an area anchored by its bottom only offers the height it had last frame.
@@ -1754,7 +1760,8 @@ impl Player {
                         Panel::Cast => self.cast_panel(ui, &tone, pos),
                         Panel::Room => self.room_panel(ui, &tone, paused, pos),
                     });
-            });
+            },
+        );
         let click = ctx.input(|i| i.pointer.any_click().then(|| i.pointer.interact_pos()).flatten());
         let buttons = Rect::from_min_max(pos2(rect.left(), rect.bottom() - BUTTON_ROW), rect.max);
         if close || glass::clicked_away(click, area, buttons, panel.stays()) {
@@ -2051,7 +2058,7 @@ impl Player {
         // The window has no title bar while a video plays: dragging the picture moves it, as in
         // mpv's own window (the edges resize it, see `window_frame`).
         // Floating over the app, dragging moves the picture instead.
-        let resp = ui.interact(rect, ui.id().with("player-area"), Sense::click_and_drag());
+        let resp = ui.interact(rect, ui.scope_id().with("player-area"), Sense::click_and_drag());
         if floating {
             if resp.dragged_by(egui::PointerButton::Primary)
                 && let Some(f) = self.float
@@ -2081,7 +2088,7 @@ impl Player {
         // An open panel keeps them up: its button is how it closes.
         let show = paused || Instant::now() < self.controls_until || popup_open || self.panel.is_some();
         crate::util::with_lock(&self.status, |s| s.controls_visible = show);
-        let k = crate::ui::motion::toggle(&ctx, ui.id().with("controls"), show, crate::ui::motion::PANEL);
+        let k = crate::ui::motion::toggle(&ctx, ui.scope_id().with("controls"), show, crate::ui::motion::PANEL);
         if !show {
             ctx.request_repaint_after(Duration::from_millis(500));
         } else {
@@ -2153,7 +2160,7 @@ impl Player {
         let screen = ctx.content_rect();
         let aspect = crate::util::with_lock(&self.status, |s| s.aspect);
         let aspect = if aspect > 0.0 { aspect as f32 } else { 16.0 / 9.0 };
-        let saved: Option<Rect> = ctx.data_mut(|d| d.get_persisted(egui::Id::new(FLOAT_KEY)));
+        let saved: Option<Rect> = ctx.data_mut(|d| d.get_persisted(egui::Id::unique(FLOAT_KEY)));
         let r = saved.filter(|r| r.width() >= FLOAT_MIN_WIDTH).unwrap_or_else(|| {
             let w = FLOAT_WIDTH.min(screen.width() * 0.5).max(FLOAT_MIN_WIDTH);
             let size = vec2(w, w / aspect);
@@ -2188,7 +2195,7 @@ impl Player {
 
     fn remember_float(&self, ctx: &egui::Context) {
         if let Some(r) = self.float {
-            ctx.data_mut(|d| d.insert_persisted(egui::Id::new(FLOAT_KEY), r));
+            ctx.data_mut(|d| d.insert_persisted(egui::Id::unique(FLOAT_KEY), r));
         }
     }
 
@@ -2205,7 +2212,7 @@ impl Player {
         for (i, (corner, anchor, cursor)) in corners.into_iter().enumerate() {
             let inward = vec2((anchor.x - corner.x).signum(), (anchor.y - corner.y).signum()) * FLOAT_GRIP;
             let grip = Rect::from_two_pos(corner, corner + inward);
-            let r = ui.interact(grip, ui.id().with(("float-grip", i)), Sense::drag());
+            let r = ui.interact(grip, ui.scope_id().with(("float-grip", i)), Sense::drag());
             if r.hovered() || r.dragged() {
                 ui.ctx().set_cursor_icon(cursor);
             }
@@ -2433,7 +2440,7 @@ impl Player {
         }
         // Close (top right).
         let close = Rect::from_center_size(pos2(rect.right() - 36.0, rect.top() + 36.0), vec2(36.0, 36.0));
-        let r = ui.interact(close, ui.id().with("close"), Sense::click());
+        let r = ui.interact(close, ui.scope_id().with("close"), Sense::click());
         ui.painter().text(
             close.center(),
             egui::Align2::CENTER_CENTER,
@@ -2449,7 +2456,7 @@ impl Player {
             pos2(rect.left() + 28.0, rect.bottom() - 78.0),
             pos2(rect.right() - 28.0, rect.bottom() - 62.0),
         );
-        let r = ui.interact(bar, ui.id().with("seek"), Sense::click_and_drag());
+        let r = ui.interact(bar, ui.scope_id().with("seek"), Sense::click_and_drag());
         let frac_at = |x: f32| ((x - bar.left()) / bar.width()).clamp(0.0, 1.0);
         if let Some(p) = r.interact_pointer_pos() {
             self.seek_drag = Some(frac_at(p.x));
@@ -2491,7 +2498,7 @@ impl Player {
                 && let Some(tex) = self.sheet(ui.ctx(), &cue.sheet)
             {
                 let [x, y, w, h] = cue.rect.map(|v| v as f32);
-                let size = tex.size_vec2();
+                let size = tex.resolution_vec2();
                 let shown = vec2(180.0, 180.0 * h / w.max(1.0));
                 let center_x = hp.x.clamp(bar.left() + shown.x / 2.0, bar.right() - shown.x / 2.0);
                 let thumb = Rect::from_center_size(pos2(center_x, bar.top() - 30.0 - shown.y / 2.0), shown);
@@ -2516,7 +2523,7 @@ impl Player {
         let mut button = |ui: &mut Ui, icon: &str, size: f32, id: &str| -> bool {
             let r = Rect::from_center_size(pos2(x + size / 2.0, y), vec2(size + 8.0, size + 8.0));
             x += size + 18.0;
-            let resp = ui.interact(r, ui.id().with(id), Sense::click());
+            let resp = ui.interact(r, ui.scope_id().with(id), Sense::click());
             let c = if resp.hovered() { Color32::WHITE } else { white };
             ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, icon, egui::FontId::proportional(size), c);
             resp.clicked()
@@ -2541,7 +2548,7 @@ impl Player {
         let thumb_at = |ui: &mut Ui, c: egui::Pos2| -> bool {
             let r = Rect::from_center_size(c, vec2(28.0, 28.0));
             let resp = ui
-                .interact(r, ui.id().with("set-thumb"), Sense::click())
+                .interact(r, ui.scope_id().with("set-thumb"), Sense::click())
                 .on_hover_text(t!("Use this frame as the thumbnail (T)"));
             let c = if resp.hovered() { Color32::WHITE } else { white };
             ui.painter().text(
@@ -2570,7 +2577,7 @@ impl Player {
         } else {
             // Volume slider.
             let vr = Rect::from_min_size(pos2(x - 8.0, y - 3.0), vec2(90.0, 6.0));
-            let resp = ui.interact(vr.expand(8.0), ui.id().with("vol"), Sense::click_and_drag());
+            let resp = ui.interact(vr.expand(8.0), ui.scope_id().with("vol"), Sense::click_and_drag());
             if let Some(pp) = resp.interact_pointer_pos() {
                 let v = ((pp.x - vr.left()) / vr.width()).clamp(0.0, 1.0) * 100.0;
                 if let Some(mut c) = self.casting.take() {
@@ -2602,7 +2609,7 @@ impl Player {
             c
         };
         let right = Rect::from_center_size(slot(), vec2(30.0, 30.0));
-        let r = ui.interact(right, ui.id().with("fs"), Sense::click());
+        let r = ui.interact(right, ui.scope_id().with("fs"), Sense::click());
         ui.painter().text(
             right.center(),
             egui::Align2::CENTER_CENTER,
@@ -2634,7 +2641,7 @@ impl Player {
             // other apps.
             let float = Rect::from_center_size(slot(), vec2(30.0, 30.0));
             let float_r = ui
-                .interact(float, ui.id().with("float"), Sense::click())
+                .interact(float, ui.scope_id().with("float"), Sense::click())
                 .on_hover_text(t!("Picture in picture: keep watching while you use Corrent"));
             ui.painter().text(
                 float.center(),
@@ -2649,7 +2656,7 @@ impl Player {
             }
             let pip = Rect::from_center_size(slot(), vec2(30.0, 30.0));
             let pip_r = ui
-                .interact(pip, ui.id().with("pip"), Sense::click())
+                .interact(pip, ui.scope_id().with("pip"), Sense::click())
                 .on_hover_text(t!("Small window on top of other apps"));
             ui.painter().text(
                 pip.center(),
@@ -2722,7 +2729,7 @@ impl Player {
         ui.painter().rect_filled(rect, 0.0, Color32::from_black_alpha((k * 90.0) as u8));
         let icon_button = |ui: &mut Ui, at: egui::Pos2, icon: &str, size: f32, id: &str, tip: &str| -> bool {
             let r = Rect::from_center_size(at, vec2(size + 12.0, size + 12.0));
-            let resp = ui.interact(r, ui.id().with(id), Sense::click()).on_hover_text(tip);
+            let resp = ui.interact(r, ui.scope_id().with(id), Sense::click()).on_hover_text(tip);
             let c = if resp.hovered() { Color32::WHITE } else { white };
             ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, icon, egui::FontId::proportional(size), c);
             resp.clicked()
@@ -2757,7 +2764,7 @@ impl Player {
             pos2(rect.left() + 12.0, rect.bottom() - 18.0),
             pos2(rect.right() - 12.0, rect.bottom() - 6.0),
         );
-        let r = ui.interact(bar, ui.id().with("pip-seek"), Sense::click_and_drag());
+        let r = ui.interact(bar, ui.scope_id().with("pip-seek"), Sense::click_and_drag());
         let frac_at = |x: f32| ((x - bar.left()) / bar.width()).clamp(0.0, 1.0);
         if let Some(pt) = r.interact_pointer_pos() {
             self.seek_drag = Some(frac_at(pt.x));
@@ -2797,8 +2804,8 @@ impl Player {
         panel: Panel,
     ) -> egui::Response {
         let r = Rect::from_center_size(at, vec2(34.0, 34.0));
-        let resp = ui.interact(r, ui.id().with(("panel", panel as u8)), Sense::click()).on_hover_text(hint);
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, hint));
+        let resp = ui.interact(r, ui.scope_id().with(("panel", panel as u8)), Sense::click()).on_hover_text(hint);
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, hint));
         let open = self.panel == Some(panel);
         if open || resp.hovered() {
             let a = color.a() as f32 / 255.0;
@@ -3304,7 +3311,7 @@ impl Player {
                 pos2(content.right() - 342.0, content.top() + 120.0),
                 pos2(content.right() - 12.0, ui.min_rect().top() - 8.0),
             );
-            let layer = egui::LayerId::new(egui::Order::Foreground, ui.id().with("meters"));
+            let layer = egui::LayerId::new(egui::Order::Foreground, ui.scope_id().with("meters"));
             let painter = ui.ctx().layer_painter(layer);
             self.paint_meters_into(&painter, area, area.width() < 300.0 || area.height() < 200.0, &Backdrop::plain());
         }
@@ -3407,7 +3414,7 @@ impl Player {
         let lift = 96.0 * k;
         let at = egui::pos2(rect.right() - 40.0, rect.bottom() - 40.0 - lift);
         let mut action = PlayerAction::None;
-        egui::Area::new(ui.id().with("skip"))
+        egui::Area::new(ui.scope_id().with("skip"))
             .order(egui::Order::Foreground)
             .fixed_pos(at)
             .pivot(egui::Align2::RIGHT_BOTTOM)

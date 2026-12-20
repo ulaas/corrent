@@ -407,7 +407,7 @@ impl CorrentApp {
         let page = d.found.release.url.clone();
         let (mut start, mut close, mut quit) = (false, false, false);
         let mut copy = None;
-        let r = egui::Modal::new(Id::new("update")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("update")).show(ctx, |ui| {
             ui.set_width(460.0);
             ui.label(
                 RichText::new(t!("Update to Corrent {version}", version = version)).strong().size(16.0).color(p.text),
@@ -477,7 +477,7 @@ impl CorrentApp {
                     ui.label(RichText::new(text).small().color(p.text_dim));
                     ui.add_space(4.0);
                     let w = ui.available_width();
-                    widgets::progress_bar(ui, Id::new("update_bar"), frac, p.accent, p.bg3, 6.0, w, false, true);
+                    widgets::progress_bar(ui, Id::unique("update_bar"), frac, p.accent, p.bg3, 6.0, w, false, true);
                     ui.add_space(8.0);
                     // No way back by cancelling once the files are being replaced.
                     let installing = matches!(progress, Some(Progress::Install));

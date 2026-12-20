@@ -2,7 +2,7 @@
 name = "corrent-db"
 version = "0.6.5"
 edition = "2024"
-rust-version = "1.96"
+rust-version = "1.97"
 description = "Corrent's SQLite database: writer thread, read pool, migrations"
 license = "MIT OR Apache-2.0"
 publish = false
@@ -11,10 +11,10 @@ publish = false
 workspace = true
 
 [dependencies]
-rusqlite = { version = "0.42", features = ["bundled"] }
-tokio = { version = "1.53", features = ["rt", "sync"] }
-tracing = "0.1"
-thiserror = "2"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+tokio = { version = "1.55.0", features = ["rt", "sync"] }
+tracing = "0.1.45"
+thiserror = "2.0.21"
 
 [dev-dependencies]
-tokio = { version = "1.53", features = ["rt-multi-thread", "macros"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros"] }

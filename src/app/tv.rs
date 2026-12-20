@@ -429,7 +429,7 @@ impl CorrentApp {
                     ui.painter().image(
                         tex.id(),
                         img,
-                        super::media::cover_uv(tex.size_vec2(), img.size()),
+                        super::media::cover_uv(tex.resolution_vec2(), img.size()),
                         Color32::WHITE.gamma_multiply(alpha * 0.85),
                     );
                 }

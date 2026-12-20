@@ -1,7 +1,7 @@
 # Corrent — notes for Claude
 
-Corrent is a cross-platform BitTorrent desktop client: Rust 2024, eframe/egui 0.36.2 UI,
-librqbit 9.0.1 engine. Goal: full-featured, beautiful, stable, easy to use, fully configurable.
+Corrent is a cross-platform BitTorrent desktop client: Rust 2024, eframe/egui 0.38.1 UI,
+librqbit 9.1.0 engine. Goal: full-featured, beautiful, stable, easy to use, fully configurable.
 
 ## Rules and permissions (set by the owner)
 
@@ -115,9 +115,9 @@ src/app/                    eframe App: titlebar/toolbar, sidebar, table, detail
                             window, tray, window lifecycle, toasts, extras (about/log/stats),
                             update_ui (update check, "Update and restart" dialog)
 src/ui/                     theme (palettes, fonts), widgets (progress bar, sparkline, badges…), file tree
-vendor/librqbit-dht/        Patched DHT (keeps running on Windows WSAECONNRESET) — see CORRENT-PATCH.md
-vendor/librqbit-bencode/    librqbit-bencode 9.0.1 with bounded nesting and checked numbers — see CORRENT-PATCH.md
-vendor/librqbit/            librqbit 9.0.1 + runtime limits/group limiter/file order — see CORRENT-PATCH.md;
+vendor/librqbit-dht/        librqbit-dht 9.1.0 with the KRPC parser public for the Z2 fuzz target — see CORRENT-PATCH.md
+vendor/librqbit-bencode/    librqbit-bencode 9.1.0 with a 512-level nesting limit and checked numbers — see CORRENT-PATCH.md
+vendor/librqbit/            librqbit 9.1.0 + runtime limits/group limiter/file order — see CORRENT-PATCH.md;
                             diffs for upstream PRs in docs/upstream/
 site/                       Static website (GitHub Pages via .github/workflows/pages.yml); screenshots from CORRENT_DEV_DEMO
 docs/                       research.md, PLAN.md, ROADMAP.md (with status), STABILITY.md, PACKAGING.md, PERFORMANCE.md,

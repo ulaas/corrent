@@ -38,7 +38,7 @@ impl CorrentApp {
         }
         let mut save = false;
         let mut close = false;
-        let r = egui::Modal::new(Id::new("diagnostics")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("diagnostics")).show(ctx, |ui| {
             ui.set_width(440.0);
             ui.label(RichText::new(t!("Save diagnostics")).strong().size(16.0).color(p.text));
             ui.add_space(4.0);

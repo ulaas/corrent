@@ -1432,7 +1432,7 @@ impl CorrentApp {
                 "palette" => self.toggle_palette(),
                 "columns" => {
                     self.column_menu = Some(egui::pos2(500.0, 90.0));
-                    egui::Popup::open_id(ctx, egui::Id::new(table::COLUMN_CHOOSER));
+                    egui::Popup::open_id(ctx, egui::Id::unique(table::COLUMN_CHOOSER));
                 }
                 "creator" => self.open_creator(),
                 "connect" => self.open_connect(),

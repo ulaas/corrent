@@ -54,7 +54,7 @@ impl CorrentApp {
         let mut browse = false;
         let categories = self.snap.categories.clone();
         let busy = self.picker_busy();
-        let resp = egui::Modal::new(Id::new("batch_dialog")).show(ctx, |ui| {
+        let resp = egui::Modal::new(Id::unique("batch_dialog")).show(ctx, |ui| {
             widgets::modal_body(ui, |ui| {
                 let w = widgets::modal_width(ui.ctx(), 620.0);
                 ui.set_width(w);

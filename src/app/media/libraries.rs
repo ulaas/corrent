@@ -329,7 +329,7 @@ impl CorrentApp {
         let mut close = false;
         let mut save = false;
         let mut pick: Option<usize> = None;
-        let r = egui::Modal::new(egui::Id::new("edit_library")).show(ctx, |ui| {
+        let r = egui::Modal::new(egui::Id::unique("edit_library")).show(ctx, |ui| {
             widgets::modal_body(ui, |ui| {
                 let w = widgets::modal_width(ui.ctx(), 600.0);
                 ui.set_width(w);
@@ -483,7 +483,7 @@ impl CorrentApp {
     fn remove_library_confirm(&mut self, ctx: &egui::Context, p: &Palette, client: &MediaClient) {
         let Some((id, name)) = self.media.remove_library.clone() else { return };
         let mut close = false;
-        let r = egui::Modal::new(egui::Id::new("remove_library")).show(ctx, |ui| {
+        let r = egui::Modal::new(egui::Id::unique("remove_library")).show(ctx, |ui| {
             ui.set_width(400.0);
             ui.label(RichText::new(t!("Remove the library “{name}”?", name = name)).strong().size(16.0));
             ui.label(

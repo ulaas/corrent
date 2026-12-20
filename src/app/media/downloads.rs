@@ -162,7 +162,7 @@ impl CorrentApp {
                             if matches!(d.state, State::Running | State::Paused) && d.total > 0 {
                                 crate::ui::widgets::progress_bar(
                                     ui,
-                                    ui.id().with(("dl", d.key)),
+                                    ui.scope_id().with(("dl", d.key)),
                                     d.done as f32 / d.total as f32,
                                     p.accent,
                                     p.bg3,

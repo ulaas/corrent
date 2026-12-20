@@ -42,9 +42,9 @@ mod tests {
         frame(&ctx, |ui| ui.ctx().global_style_mut(|s| s.animation_time = 0.0));
         let mut t = 0.0;
         frame(&ctx, |ui| {
-            toggle(ui.ctx(), Id::new("x"), false, PAGE);
+            toggle(ui.ctx(), Id::unique("x"), false, PAGE);
         });
-        frame(&ctx, |ui| t = toggle(ui.ctx(), Id::new("x"), true, PAGE));
+        frame(&ctx, |ui| t = toggle(ui.ctx(), Id::unique("x"), true, PAGE));
         assert_eq!(t, 1.0);
     }
 }

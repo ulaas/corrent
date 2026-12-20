@@ -91,7 +91,7 @@ impl CorrentApp {
     }
 
     fn search_box(&mut self, ui: &mut Ui, p: &Palette) {
-        let id = egui::Id::new("search_box");
+        let id = egui::Id::unique("search_box");
         let frame = egui::Frame::new()
             .fill(p.bg0)
             .stroke(egui::Stroke::new(1.0, if ui.memory(|m| m.has_focus(id)) { p.accent } else { p.border }))

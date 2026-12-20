@@ -42,7 +42,7 @@ impl CorrentApp {
         }
         let mut done: Option<Option<String>> = None;
         let mut go: Option<String> = None;
-        let r = egui::Modal::new(Id::new("server_fs")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("server_fs")).show(ctx, |ui| {
             ui.set_width(480.0);
             ui.label(
                 RichText::new(format!("{}  {}", icons::HARD_DRIVES, t!("Choose a folder on the server")))

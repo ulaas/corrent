@@ -5,8 +5,8 @@
 
 use egui::epaint::RectShape;
 use egui::{
-    Color32, ColorImage, Context, CornerRadius, FontId, Id, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui,
-    WidgetInfo, WidgetType, pos2, vec2,
+    Color32, ColorImage, Context, CornerRadius, FontId, Id, Pos2, Rect, Response, Role, Sense, Shape, Stroke,
+    StrokeKind, Ui, WidgetInfo, pos2, vec2,
 };
 
 use crate::ui::theme::Palette;
@@ -158,9 +158,9 @@ pub fn header(ui: &mut Ui, tone: &Tone, title: &str) -> bool {
     let (r, _) = ui.allocate_exact_size(vec2(ui.available_width(), 24.0), Sense::hover());
     ui.painter().text(r.left_center(), egui::Align2::LEFT_CENTER, title, FontId::proportional(14.0), tone.text);
     let at = Rect::from_center_size(pos2(r.right() - 11.0, r.center().y), vec2(22.0, 22.0));
-    let close = ui.interact(at, ui.id().with(("panel-close", title)), Sense::click());
+    let close = ui.interact(at, ui.scope_id().with(("panel-close", title)), Sense::click());
     let close = close.on_hover_text(t!("Close"));
-    close.widget_info(|| WidgetInfo::labeled(WidgetType::Button, true, t!("Close")));
+    close.widget_info(|| WidgetInfo::labeled(Role::Button, true, t!("Close")));
     if close.hovered() {
         ui.painter().rect_filled(at, CornerRadius::same(6), tone.hover);
     }
@@ -228,7 +228,7 @@ pub fn switch(ui: &mut Ui, tone: &Tone, on: &mut bool, label: &str) -> Response 
         resp.mark_changed();
     }
     let value = *on;
-    resp.widget_info(|| WidgetInfo::selected(WidgetType::Checkbox, enabled, value, label));
+    resp.widget_info(|| WidgetInfo::selected(Role::CheckBox, enabled, value, label));
     label_text(ui, rect.left_center(), label, TEXT, tone.text, rect.width() - 40.0);
     let k = crate::ui::motion::toggle(ui.ctx(), resp.id, value, crate::ui::motion::MICRO);
     let track = Rect::from_min_size(pos2(rect.right() - 30.0, rect.center().y - 8.0), vec2(30.0, 16.0));
@@ -254,8 +254,8 @@ pub fn stepper(ui: &mut Ui, tone: &Tone, label: &str, value: &str) -> i8 {
     for (at, icon, name, delta) in
         [(minus, egui_phosphor::regular::MINUS, "minus", -1), (plus, egui_phosphor::regular::PLUS, "plus", 1)]
     {
-        let resp = ui.interact(at, ui.id().with((label, name)), Sense::click());
-        resp.widget_info(|| WidgetInfo::labeled(WidgetType::Button, true, format!("{label} {name}")));
+        let resp = ui.interact(at, ui.scope_id().with((label, name)), Sense::click());
+        resp.widget_info(|| WidgetInfo::labeled(Role::Button, true, format!("{label} {name}")));
         if resp.hovered() {
             ui.painter().rect_filled(at, CornerRadius::same(6), tone.hover);
         }
@@ -294,7 +294,7 @@ pub fn chips<S: AsRef<str>>(ui: &mut Ui, tone: &Tone, items: &[(S, bool)]) -> Op
             let resp = pill(ui, tone, label, *selected);
             let value = *selected;
             let enabled = ui.is_enabled();
-            resp.widget_info(|| WidgetInfo::selected(WidgetType::RadioButton, enabled, value, label));
+            resp.widget_info(|| WidgetInfo::selected(Role::RadioButton, enabled, value, label));
             if resp.clicked() {
                 hit = Some(i);
             }
@@ -307,7 +307,7 @@ pub fn chips<S: AsRef<str>>(ui: &mut Ui, tone: &Tone, items: &[(S, bool)]) -> Op
 pub fn button(ui: &mut Ui, tone: &Tone, label: &str) -> Response {
     let resp = pill(ui, tone, label, false);
     let enabled = ui.is_enabled();
-    resp.widget_info(|| WidgetInfo::labeled(WidgetType::Button, enabled, label));
+    resp.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, label));
     resp
 }
 
@@ -315,7 +315,7 @@ pub fn button(ui: &mut Ui, tone: &Tone, label: &str) -> Response {
 pub fn item(ui: &mut Ui, tone: &Tone, icon: Option<&str>, label: &str, selected: bool) -> Response {
     let enabled = ui.is_enabled();
     let (rect, resp) = row(ui, tone);
-    resp.widget_info(|| WidgetInfo::selected(WidgetType::SelectableLabel, enabled, selected, label));
+    resp.widget_info(|| WidgetInfo::selected(Role::Button, enabled, selected, label));
     let mut left = rect.left();
     if let Some(icon) = icon {
         ui.painter().text(rect.left_center(), egui::Align2::LEFT_CENTER, icon, FontId::proportional(15.0), tone.dim);
@@ -346,7 +346,7 @@ pub fn item(ui: &mut Ui, tone: &Tone, icon: Option<&str>, label: &str, selected:
 pub fn icon_button(ui: &mut Ui, tone: &Tone, icon: &str, name: &str) -> Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::click());
     let enabled = ui.is_enabled();
-    resp.widget_info(|| WidgetInfo::labeled(WidgetType::Button, enabled, name));
+    resp.widget_info(|| WidgetInfo::labeled(Role::Button, enabled, name));
     if resp.hovered() {
         ui.painter().rect_filled(rect, CornerRadius::same(6), tone.hover);
     }
@@ -387,7 +387,8 @@ pub fn slider(
         pos2(rect.left() + 92.0, rect.center().y - 2.0),
         pos2(rect.right() - 56.0, rect.center().y + 2.0),
     );
-    let resp = ui.interact(track.expand2(vec2(6.0, 9.0)), ui.id().with(("slider", label)), Sense::click_and_drag());
+    let resp =
+        ui.interact(track.expand2(vec2(6.0, 9.0)), ui.scope_id().with(("slider", label)), Sense::click_and_drag());
     let snap = |v: f32| ((v / step).round() * step).clamp(lo, hi);
     let mut next = *value;
     if let Some(p) = resp.interact_pointer_pos() {
@@ -423,11 +424,11 @@ pub fn slider(
 
 /// A row that opens what is under it. Closed until asked for.
 pub fn disclosure(ui: &mut Ui, tone: &Tone, title: &str, add: impl FnOnce(&mut Ui)) {
-    let id = ui.id().with(("disclosure", title));
+    let id = ui.scope_id().with(("disclosure", title));
     let mut open: bool = ui.data(|d| d.get_temp(id)).unwrap_or(false);
     let enabled = ui.is_enabled();
     let (rect, resp) = row(ui, tone);
-    resp.widget_info(|| WidgetInfo::selected(WidgetType::CollapsingHeader, enabled, open, title));
+    resp.widget_info(|| WidgetInfo::selected(Role::DisclosureTriangle, enabled, open, title));
     if resp.clicked() {
         open = !open;
         ui.data_mut(|d| d.insert_temp(id, open));
@@ -533,9 +534,9 @@ mod tests {
         // A red picture in the middle third of the height.
         let frame = [255u8, 0, 0, 255].repeat(16 * 9);
         let img = soft_backdrop(&frame, [16, 9], [1200, 900], [0, 300, 1200, 300]);
-        let (w, h) = (img.size[0], img.size[1]);
+        let [w, h] = img.resolution();
         assert_eq!((w, h), (100, 75));
-        let at = |x: usize, y: usize| img.pixels[y * w + x];
+        let at = |x: usize, y: usize| img.pixels()[y * w + x];
         assert!(at(50, 37).r() > 240, "{:?}", at(50, 37));
         assert_eq!(at(50, 0).r(), 0);
         assert_eq!(at(50, h - 1).r(), 0);
@@ -547,7 +548,7 @@ mod tests {
             [([0, 0], [100, 100], [0, 0, 100, 100]), ([4, 4], [0, 0], [0, 0, 0, 0]), ([4, 4], [3, 3], [0, 0, 3, 3])]
         {
             let img = soft_backdrop(&vec![9u8; size[0] * size[1] * 4], size, window, at);
-            assert!(img.size[0] >= 4 && img.size[1] >= 4);
+            assert!(img.resolution()[0] >= 4 && img.resolution()[1] >= 4);
         }
     }
 }

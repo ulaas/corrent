@@ -34,3 +34,9 @@ ready to turn into upstream pull requests:
   `Magnet::parse` should bound the range instead of `files.extend(start..=end)`).
 
 The owner submits them; Corrent drops the vendored copies once a release contains equivalents.
+
+Status with librqbit 9.1.0 (vendored since 2026-12-21; the diffs above are still against 9.0.1 and
+need rebasing before a PR): the DHT fix is upstream (`is_datagram_error` in `dht.rs`), so
+`librqbit-dht-connreset.patch` is obsolete. librqbit-bencode 9.1.0 has its own nesting limit
+(`DEFAULT_MAX_DEPTH` = 128, `Error::DepthLimit`); Corrent keeps it at 512, and the checked numbers
+part of `librqbit-bencode-depth.patch` is still to propose. The other patches apply unchanged.

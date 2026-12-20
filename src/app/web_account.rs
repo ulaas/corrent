@@ -34,7 +34,7 @@ impl CorrentApp {
         }
         let mut keep = true;
         let url = self.media.local().map(|l| l.base_url.clone()).unwrap_or_default();
-        let r = egui::Modal::new(Id::new("web_account")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("web_account")).show(ctx, |ui| {
             ui.set_width(420.0);
             ui.label(RichText::new(format!("{}  {}", icons::GLOBE, t!("Web interface sign-in"))).strong().size(17.0));
             ui.add_space(6.0);

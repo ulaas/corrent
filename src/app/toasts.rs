@@ -127,7 +127,7 @@ impl Toasts {
         let now = Instant::now();
         for t in self.items.iter().rev() {
             let age = now.duration_since(t.created);
-            let hovered_id = Id::new("toast").with(t.id);
+            let hovered_id = Id::unique("toast").with(t.id);
             let hovered = ctx.data(|d| d.get_temp::<bool>(hovered_id)).unwrap_or(false);
             if age > t.ttl && !hovered {
                 remove.push(t.id);
@@ -140,7 +140,7 @@ impl Toasts {
                 ToastKind::Warning => (p.warn, egui_phosphor::regular::WARNING),
                 ToastKind::Error => (p.error, egui_phosphor::regular::X_CIRCLE),
             };
-            let area = egui::Area::new(Id::new("toast_area").with(t.id))
+            let area = egui::Area::new(Id::unique("toast_area").with(t.id))
                 .order(Order::Tooltip)
                 .anchor(Align2::RIGHT_BOTTOM, vec2(-16.0 + (1.0 - fade_in) * 40.0, y - screen.bottom()))
                 .interactable(true);
@@ -208,7 +208,7 @@ impl Toasts {
 }
 
 fn ui_accent_bar(ctx: &Context, rect: egui::Rect, color: Color32, id: u64) {
-    let painter = ctx.layer_painter(egui::LayerId::new(Order::Tooltip, Id::new("toast_area").with(id)));
+    let painter = ctx.layer_painter(egui::LayerId::new(Order::Tooltip, Id::unique("toast_area").with(id)));
     let bar =
         egui::Rect::from_min_max(rect.left_top() + vec2(0.0, 8.0), egui::pos2(rect.left() + 3.0, rect.bottom() - 8.0));
     painter.rect_filled(bar, CornerRadius::same(2), color);

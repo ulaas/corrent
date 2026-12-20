@@ -52,10 +52,10 @@ impl Tray {
         let (menu_tx, menu_rx) = channel();
         let (icon_tx, icon_rx) = channel();
         let c1 = ctx.clone();
-        MenuEvent::set_event_handler(Some(move |e: MenuEvent| {
+        MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: MenuEvent| {
             let _ = menu_tx.send(e);
             c1.request_repaint();
-        }));
+        })));
         let c2 = ctx.clone();
         TrayIconEvent::set_event_handler(Some(move |e: TrayIconEvent| {
             let _ = icon_tx.send(e);

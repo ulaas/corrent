@@ -565,26 +565,26 @@ impl CorrentApp {
         if let Ok(path) = std::env::var("CORRENT_DEV_SHOT") {
             let delay: f64 = std::env::var("CORRENT_DEV_SHOT_DELAY").ok().and_then(|v| v.parse().ok()).unwrap_or(6.0);
             let started = *self.media_dev_started.get_or_insert_with(std::time::Instant::now);
+            // Set by the screenshot callback once the PNG is written.
+            static SHOT_SAVED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
             if !self.media_dev_shot_sent && started.elapsed().as_secs_f64() > delay {
                 self.media_dev_shot_sent = true;
-                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
+                let ctx2 = ctx.clone();
+                ctx.request_screenshot(move |img| {
+                    let [w, h] = img.resolution();
+                    let bytes = img.as_raw();
+                    if let Err(e) = image::save_buffer(&path, bytes, w as u32, h as u32, image::ColorType::Rgba8) {
+                        tracing::warn!("screenshot: {e}");
+                    }
+                    SHOT_SAVED.store(true, std::sync::atomic::Ordering::Release);
+                    ctx2.request_repaint();
+                });
             }
-            let shot = ctx.input(|i| {
-                i.raw.events.iter().find_map(|e| match e {
-                    egui::Event::Screenshot { image, .. } => Some(image.clone()),
-                    _ => None,
-                })
-            });
-            if let Some(img) = shot {
-                let [w, h] = img.size;
-                let bytes: Vec<u8> = img.pixels.iter().flat_map(|c| c.to_array()).collect();
-                if let Err(e) = image::save_buffer(&path, &bytes, w as u32, h as u32, image::ColorType::Rgba8) {
-                    tracing::warn!("screenshot: {e}");
-                }
-                if std::env::var("CORRENT_DEV_EXIT").as_deref() == Ok("1") {
-                    self.quitting = true;
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-                }
+            if SHOT_SAVED.load(std::sync::atomic::Ordering::Acquire)
+                && std::env::var("CORRENT_DEV_EXIT").as_deref() == Ok("1")
+            {
+                self.quitting = true;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
             ctx.request_repaint_after(std::time::Duration::from_millis(200));
         }
@@ -981,7 +981,7 @@ impl CorrentApp {
         let h = width / aspect;
         let (rect, resp) = ui.allocate_exact_size(vec2(width, h + 44.0), Sense::click());
         // Screen readers (and UI tests) know the card by its title.
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &item.title));
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &item.title));
         // TV mode starts with the first card focused; a focused card is kept in view.
         if self.tv.on && ui.ctx().memory(|m| m.focused()).is_none() {
             resp.request_focus();
@@ -1027,7 +1027,7 @@ impl CorrentApp {
                 let t = crate::ui::motion::toggle(ui.ctx(), resp.id.with("in"), true, crate::ui::motion::PAGE);
                 painter.add(egui::Shape::Rect(
                     egui::epaint::RectShape::filled(img_rect, radius, Color32::WHITE.gamma_multiply(t))
-                        .with_texture(tex.id(), cover_uv(tex.size_vec2(), img_rect.size())),
+                        .with_texture(tex.id(), cover_uv(tex.resolution_vec2(), img_rect.size())),
                 ));
                 drawn = true;
             } else if let Some(b) = self.media.images.blurhash(&self.ctx, &im.blurhash) {
@@ -1252,7 +1252,7 @@ impl CorrentApp {
         let narrow = width < grid::NARROW;
         let h = (width * 0.36).clamp(190.0, 420.0);
         let (rect, resp) = ui.allocate_exact_size(vec2(width, h), Sense::click());
-        resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, &item.title));
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &item.title));
         let backdrop = item
             .images
             .iter()
@@ -1267,7 +1267,7 @@ impl CorrentApp {
             if let Some(tex) = self.media.images.get(client, &self.rt, &self.ctx, &im.sha, (width * ppp) as u32) {
                 painter.add(egui::Shape::Rect(
                     egui::epaint::RectShape::filled(rect, 0.0, Color32::WHITE)
-                        .with_texture(tex.id(), cover_uv(tex.size_vec2(), rect.size())),
+                        .with_texture(tex.id(), cover_uv(tex.resolution_vec2(), rect.size())),
                 ));
             } else if let Some(b) = self.media.images.blurhash(&self.ctx, &im.blurhash) {
                 painter.add(egui::Shape::Rect(
@@ -2308,7 +2308,7 @@ impl CorrentApp {
             return;
         };
         let Some(pl) = self.media.player.as_mut() else { return };
-        let action = egui::Area::new(egui::Id::new("floating-player"))
+        let action = egui::Area::new(egui::Id::unique("floating-player"))
             .order(egui::Order::Middle)
             .fixed_pos(rect.min)
             .show(ctx, |ui| {

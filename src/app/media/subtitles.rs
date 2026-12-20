@@ -61,7 +61,7 @@ impl CorrentApp {
         let mut close = false;
         let mut save: Option<FoundSub> = None;
         let mut research = false;
-        let r = egui::Modal::new(Id::new("find_subtitles")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("find_subtitles")).show(ctx, |ui| {
             ui.set_width(560.0);
             ui.label(RichText::new(format!("{}  {}", icons::CLOSED_CAPTIONING, t!("Find subtitles"))).strong().size(16.0));
             ui.horizontal(|ui| {

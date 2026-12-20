@@ -24,7 +24,7 @@ impl CorrentApp {
         let Some(mut ob) = self.onboarding.take() else { return };
         let mut done = false;
         let mut browse = false;
-        let resp = egui::Modal::new(Id::new("onboarding")).show(ctx, |ui| {
+        let resp = egui::Modal::new(Id::unique("onboarding")).show(ctx, |ui| {
             widgets::modal_body(ui, |ui| {
                 let w = widgets::modal_width(ui.ctx(), 560.0);
                 ui.set_width(w);
@@ -62,11 +62,12 @@ impl CorrentApp {
                             });
                         });
                         ui.add_space(16.0);
-                        ui.label(RichText::new(t!("Where should downloads go?")).strong().color(p.text));
+                        let heading = ui.label(RichText::new(t!("Where should downloads go?")).strong().color(p.text));
                         ui.horizontal(|ui| {
                             let mut s = self.settings.downloads.save_path.display().to_string();
                             if ui
                                 .add(egui::TextEdit::singleline(&mut s).desired_width((w - 60.0).clamp(160.0, 440.0)))
+                                .labelled_by(heading.id)
                                 .changed()
                             {
                                 self.settings.downloads.save_path = PathBuf::from(s);

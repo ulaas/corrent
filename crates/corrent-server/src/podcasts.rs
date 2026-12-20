@@ -150,7 +150,7 @@ pub fn parse(bytes: &[u8], url: &str) -> Result<Feed, String> {
                     .unwrap_or_else(|| "Episode".into()),
                 ext: ext_of(&u, mime.as_deref()),
                 url: u,
-                published: e.published.or(e.updated).map(|d| d.timestamp()),
+                published: e.published.or(e.updated).map(|d| d.timestamp().as_second()),
             })
         })
         .collect();

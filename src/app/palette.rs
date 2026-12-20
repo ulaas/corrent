@@ -387,7 +387,7 @@ impl CorrentApp {
         }
         let mut run: Option<Action> = None;
         let width = widgets::modal_width(ctx, 600.0);
-        let id = Id::new("command_palette");
+        let id = Id::unique("command_palette");
         let area = egui::Modal::default_area(id).anchor(egui::Align2::CENTER_TOP, vec2(0.0, 70.0));
         let frame = egui::Frame::new()
             .fill(p.bg1)
@@ -472,15 +472,13 @@ impl CorrentApp {
                     let label_at = rect.left_center() + vec2(34.0, -label.size().y / 2.0);
                     ui.painter().galley(label_at, label, p.text);
                     ui.painter().galley(kind_at, kind, p.text_mute);
-                    row.widget_info(|| {
-                        egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, on, item.label.clone())
-                    });
+                    row.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, item.label.clone()));
                     if row.clicked() {
                         run = Some(item.action.clone());
                     }
                 }
             });
-            pal.scroll = out.state.offset.y;
+            pal.scroll = out.state.clamped_offset().y;
         });
         if enter && run.is_none() {
             run = pal.shown.get(pal.selected).and_then(|&i| pal.items.get(i)).map(|it| it.action.clone());

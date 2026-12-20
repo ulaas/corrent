@@ -91,7 +91,7 @@ impl CorrentApp {
         let busy = f.doing.is_some();
         let mut close = false;
         let mut go: Option<bool> = None;
-        let r = egui::Modal::new(Id::new("remove_item")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("remove_item")).show(ctx, |ui| {
             ui.set_width(560.0);
             ui.label(
                 RichText::new(format!("{}  {}", icons::TRASH, t!("Remove “{title}” from the library?", title = f.title)))
@@ -215,7 +215,7 @@ impl CorrentApp {
         }
         let mut close = false;
         let mut restore: Option<Vec<String>> = None;
-        let r = egui::Modal::new(Id::new("ignored_files")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("ignored_files")).show(ctx, |ui| {
             ui.set_width(600.0);
             ui.label(
                 RichText::new(format!("{}  {}", icons::EYE_SLASH, t!("Ignored files of “{name}”", name = f.name)))

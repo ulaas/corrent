@@ -11,9 +11,9 @@ use crate::ui::widgets::dashed_rect;
 impl CorrentApp {
     pub(super) fn drag_and_drop(&mut self, ctx: &Context, p: &Palette) {
         let hovering = ctx.input(|i| !i.raw.hovered_files.is_empty());
-        let t = crate::ui::motion::toggle(ctx, Id::new("dnd_overlay"), hovering, crate::ui::motion::MICRO);
+        let t = crate::ui::motion::toggle(ctx, Id::unique("dnd_overlay"), hovering, crate::ui::motion::MICRO);
         if t > 0.0 {
-            let painter = ctx.layer_painter(LayerId::new(Order::Foreground, Id::new("dnd_layer")));
+            let painter = ctx.layer_painter(LayerId::new(Order::Foreground, Id::unique("dnd_layer")));
             let screen = ctx.content_rect();
             painter.rect_filled(screen, 0.0, p.bg0.gamma_multiply(0.85 * t));
             let inner = screen.shrink(24.0);

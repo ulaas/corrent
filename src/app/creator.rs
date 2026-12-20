@@ -88,7 +88,7 @@ impl CorrentApp {
         let mut close = false;
         let mut pick: Option<(PickTarget, PickKind)> = None;
         let busy_picker = self.picker_busy();
-        let resp = egui::Modal::new(Id::new("creator")).show(ctx, |ui| {
+        let resp = egui::Modal::new(Id::unique("creator")).show(ctx, |ui| {
             widgets::modal_body(ui, |ui| {
                 let w = widgets::modal_width(ui.ctx(), 600.0);
                 let field = (w - 130.0).max(120.0);

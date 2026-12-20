@@ -419,7 +419,7 @@ impl CorrentApp {
                     if focus_mark == Some(t.hash) {
                         // Where the keyboard is, also on a row that isn't selected.
                         let stroke = egui::Stroke::new(1.0, if p.high_contrast { p.text } else { p.accent });
-                        let at = egui::LayerId::new(egui::Order::Foreground, Id::new("list_focus"));
+                        let at = egui::LayerId::new(egui::Order::Foreground, Id::unique("list_focus"));
                         resp.ctx.layer_painter(at).rect_stroke(
                             resp.rect,
                             egui::CornerRadius::same(3),
@@ -447,7 +447,7 @@ impl CorrentApp {
                             drop_before = Some(before);
                             let y = if upper { resp.rect.top() } else { resp.rect.bottom() };
                             resp.ctx
-                                .layer_painter(egui::LayerId::new(egui::Order::Foreground, Id::new("queue_drop")))
+                                .layer_painter(egui::LayerId::new(egui::Order::Foreground, Id::unique("queue_drop")))
                                 .hline(resp.rect.x_range(), y, egui::Stroke::new(2.0, p.accent));
                         }
                     }
@@ -516,7 +516,7 @@ impl CorrentApp {
         }
         if header_menu {
             self.column_menu = ui.ctx().pointer_latest_pos();
-            egui::Popup::open_id(ui.ctx(), Id::new(COLUMN_CHOOSER));
+            egui::Popup::open_id(ui.ctx(), Id::unique(COLUMN_CHOOSER));
         }
         self.column_chooser(ui, p);
 
@@ -705,7 +705,7 @@ impl CorrentApp {
                             let w = ui.available_width().min(520.0);
                             widgets::progress_bar(
                                 ui,
-                                Id::new(("pb", t.hash)),
+                                Id::unique(("pb", t.hash)),
                                 t.progress,
                                 color,
                                 p.bg3,
@@ -736,7 +736,7 @@ impl CorrentApp {
                     let w = (ui.available_width() - 44.0).max(20.0);
                     widgets::progress_bar(
                         ui,
-                        Id::new(("pb", t.hash)),
+                        Id::unique(("pb", t.hash)),
                         t.progress,
                         color,
                         p.bg3,
@@ -995,7 +995,7 @@ impl CorrentApp {
     }
 
     fn column_chooser(&mut self, ui: &mut Ui, p: &Palette) {
-        let id = Id::new(COLUMN_CHOOSER);
+        let id = Id::unique(COLUMN_CHOOSER);
         let Some(pos) = self.column_menu else { return };
         let popup = egui::Popup::new(id, ui.ctx().clone(), pos, ui.layer_id())
             .open_memory(None)

@@ -2,7 +2,7 @@
 name = "corrent-core"
 version = "0.6.5"
 edition = "2024"
-rust-version = "1.96"
+rust-version = "1.97"
 description = "Corrent's engine (librqbit actor), settings, per-torrent store, RSS, search and maintenance"
 license = "MIT OR Apache-2.0"
 publish = false
@@ -29,45 +29,45 @@ required-features = ["testkit"]
 [dependencies]
 corrent-i18n = { path = "../corrent-i18n" }
 corrent-proto = { path = "../corrent-proto" }
-librqbit = { version = "=9.0.1", default-features = false, features = ["rust-tls"] }
-librqbit-bencode = "=9.0.1"
-librqbit-core = { version = "=9.0.1", default-features = false }
+librqbit = { version = "=9.1.0", default-features = false, features = ["rust-tls"] }
+librqbit-bencode = "=9.1.0"
+librqbit-core = { version = "=9.1.0", default-features = false }
 # Only for the fuzz targets (Z2): the peer wire protocol and the DHT's messages.
-librqbit-peer-protocol = { version = "=9.0.1", optional = true }
-librqbit-dht = { version = "=9.0.1", optional = true }
-tokio = { version = "1.53", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "net", "io-util"] }
-tokio-util = "0.7.19"
-arc-swap = "1"
-anyhow = "1"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-toml = "1"
-directories = "6"
-tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-open = "5"
-url = "2"
-feed-rs = { version = "=3.0.0", default-features = false }
+librqbit-peer-protocol = { version = "=9.1.0", optional = true }
+librqbit-dht = { version = "=9.1.0", optional = true }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "sync", "time", "fs", "net", "io-util"] }
+tokio-util = "0.7.20"
+arc-swap = "1.9.5"
+anyhow = "1.0.105"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+toml = "1.2.3"
+directories = "6.0.0"
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+open = "5.4.5"
+url = "2.5.9"
+feed-rs = { version = "=3.1.0", default-features = false }
 reqwest = { version = "=0.13.5", default-features = false, features = ["rustls", "form"] }
-regex = "1.13"
+regex = "1.13.2"
 quick-xml = "=0.42.0"
-flate2 = "1"
-aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys"] }
-chrono = { version = "0.4", default-features = false, features = ["std"] }
-fs4 = "1.1.0"
-zip = { version = "9", default-features = false, features = ["deflate"] }
+flate2 = "1.1.11"
+aws-lc-rs = { version = "1.20.0", default-features = false, features = ["aws-lc-sys"] }
+chrono = { version = "0.4.46", default-features = false, features = ["std"] }
+fs4 = "1.1.1"
+zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
 # Raw frame addresses for crash reports and resolving them later (symbols.rs).
-backtrace = "0.3"
+backtrace = "0.3.77"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # renamex_np(RENAME_SWAP): the app bundle is swapped in one step by "Update and restart".
-libc = "0.2"
+libc = "0.2.192"
 
 [target."cfg(windows)".dependencies]
-aws-lc-rs = { version = "1", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
+aws-lc-rs = { version = "1.20.0", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
 
 [dev-dependencies]
 corrent-fuzz = { path = "../corrent-fuzz" }
-proptest = { version = "1.12", default-features = false, features = ["std"] }
-librqbit-peer-protocol = "=9.0.1"
-librqbit-dht = "=9.0.1"
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+librqbit-peer-protocol = "=9.1.0"
+librqbit-dht = "=9.1.0"

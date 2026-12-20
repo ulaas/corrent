@@ -446,7 +446,7 @@ fn eq_graph(ui: &mut Ui, tone: &Tone, eq: &mut [Band]) {
             let left = if i == 0 { r.left() } else { (xs[i - 1] + xs[i]) / 2.0 };
             let right = xs.get(i + 1).map_or(r.right(), |next| (xs[i] + next) / 2.0);
             let hit = Rect::from_min_max(pos2(left, r.top()), pos2(right, r.bottom()));
-            let resp = ui.interact(hit, ui.id().with(("eq-band", i)), egui::Sense::click_and_drag());
+            let resp = ui.interact(hit, ui.scope_id().with(("eq-band", i)), egui::Sense::click_and_drag());
             if let Some(p) = resp.interact_pointer_pos() {
                 b.db = (((zero - p.y) / half * 12.0 * 2.0).round() / 2.0).clamp(-12.0, 12.0);
             }
@@ -576,7 +576,7 @@ pub(super) fn named_section(
 ) {
     use egui_phosphor::regular as icons;
     glass::disclosure(ui, tone, title, |ui| {
-        let id = ui.id().with((title, "name"));
+        let id = ui.scope_id().with((title, "name"));
         let mut text: String = ui.data_mut(|d| d.get_temp(id)).unwrap_or_default();
         let typed = text.trim().to_string();
         ui.horizontal(|ui| {
@@ -732,12 +732,15 @@ mod sheet_tests {
 
     fn harness(pb: Playback) -> Harness<'static, Playback> {
         let p = crate::ui::theme::Palette::dark(Color32::BLUE);
-        Harness::builder().with_size(vec2(360.0, 720.0)).build_ui_state(
-            move |ui, pb: &mut Playback| {
-                sheet(ui, &Tone::theme(&p), pb);
-            },
-            pb,
-        )
+        Harness::builder()
+            .with_size(vec2(360.0, 720.0))
+            .with_context_setup(crate::ui::theme::install_fonts)
+            .build_ui_state(
+                move |ui, pb: &mut Playback| {
+                    sheet(ui, &Tone::theme(&p), pb);
+                },
+                pb,
+            )
     }
 
     #[test]

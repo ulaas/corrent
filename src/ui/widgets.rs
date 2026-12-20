@@ -205,7 +205,7 @@ pub fn icon_button_sized(
     ui.painter().text(rect.center(), Align2::CENTER_CENTER, icon, FontId::proportional(size * 0.56), color);
     focus_ring(ui, &resp, p, 8);
     let label = tooltip.split(" (").next().unwrap_or(tooltip).trim_end_matches('…').to_string();
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, &label));
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, &label));
     let resp = resp.on_hover_text(tooltip);
     if enabled { resp } else { resp.on_disabled_hover_text(tooltip) }
 }
@@ -242,7 +242,7 @@ pub fn toggle_chip(ui: &mut Ui, p: &Palette, text: &str, on: bool) -> Response {
             .corner_radius(CornerRadius::same(13))
             .min_size(vec2(0.0, 26.0)),
     );
-    resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Button, true, on, text));
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, text));
     resp
 }
 
@@ -413,7 +413,7 @@ pub struct ActionRow {
 
 impl ActionRow {
     pub fn new(ui: &Ui, id_salt: impl std::hash::Hash + std::fmt::Debug) -> Self {
-        let id = ui.id().with(("action_row", id_salt));
+        let id = ui.scope_id().with(("action_row", id_salt));
         Self { id, known: ui.data(|d| d.get_temp(id)) }
     }
 
@@ -489,7 +489,7 @@ impl Labeled for Response {
         let enabled = self.enabled();
         // "Hide details (Ctrl+I)" → name "Hide details"; the tooltip keeps the shortcut.
         let name = label.split(" (").next().unwrap_or(label).trim_end_matches('…');
-        self.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, name));
+        self.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, name));
         self.on_hover_text(label)
     }
 }

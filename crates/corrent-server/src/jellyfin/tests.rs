@@ -26,7 +26,8 @@ async fn jf(
 ) -> (StatusCode, Value, HeaderMap) {
     let mut b = Request::builder().method(method).uri(uri).header(header::HOST, "127.0.0.1:8443");
     if let Some(a) = auth {
-        b = b.header(header::AUTHORIZATION, a);
+        // From bytes: http 1.6 refuses non-ASCII in string conversions, and a test sends some.
+        b = b.header(header::AUTHORIZATION, header::HeaderValue::from_bytes(a.as_bytes()).unwrap());
     }
     let body = match body {
         Some(v) => {

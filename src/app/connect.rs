@@ -232,7 +232,7 @@ impl CorrentApp {
         }
         let mut keep = true;
         let busy = d.trusting.is_some() || d.pairing.is_some();
-        let r = egui::Modal::new(Id::new("connect_server")).show(ctx, |ui| {
+        let r = egui::Modal::new(Id::unique("connect_server")).show(ctx, |ui| {
             ui.set_width(440.0);
             ui.label(
                 RichText::new(format!("{}  {}", icons::HARD_DRIVES, t!("Connect to a Corrent server"))).strong().size(17.0),
