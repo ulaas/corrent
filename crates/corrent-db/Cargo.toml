@@ -1,6 +1,6 @@
 [package]
 name = "corrent-db"
-version = "0.6.5"
+version = "0.6.6"
 edition = "2024"
 rust-version = "1.97"
 description = "Corrent's SQLite database: writer thread, read pool, migrations"

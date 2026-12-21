@@ -5,6 +5,13 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor v
 
 ## [Unreleased]
 
+## [0.6.6] — 2026-12-21
+
+### Changed
+
+- Updated dependencies to their latest versions, including `librqbit` 9.1.0.
+- Added `cargo xtask install` to build a release binary and copy it into `~/.local/bin`.
+
 ## [0.6.5] — 2026-11-27
 
 Long text wraps or ends in "…" instead of being cut off or pushing buttons out of sight.
