@@ -29,7 +29,7 @@ librqbit 9.1.0 engine. Goal: full-featured, beautiful, stable, easy to use, full
 ```sh
 cargo build                 # debug; needs Node 20.19+ (crates/corrent-server/build.rs builds web/ into web/dist, not committed; CORRENT_SKIP_WEB_BUILD=1 keeps the existing one)
 cargo build --release       # target/release/corrent.exe (owner runs this build)
-cargo xtask install [--no-build] [--dir <folder>]   # release build copied into ~/.local/bin (xtask/src/main.rs); only the owner runs it without --dir
+cargo xtask install [--no-build] [--dir <folder>]   # release build copied into ~/.local/bin, on Linux also the menu entry + icons (xtask/src/main.rs); only the owner runs it without --dir
 powershell -File scripts/fetch-libmpv.ps1   # once: libmpv-2.dll into .cache/libmpv; build.rs copies it next to the exe
 cargo test --workspace      # unit + loopback engine integration tests (crates/corrent-core/src/engine/e2e_tests.rs)
 cargo test -p corrent-core --features testkit --test durability -- --ignored --nocapture   # kill at every write (~2 min)

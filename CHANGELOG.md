@@ -5,6 +5,11 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor v
 
 ## [Unreleased]
 
+### Changed
+
+- On Linux, `cargo xtask install` also adds Corrent to the application menu (`corrent.desktop` and
+  its icons). It doesn't make Corrent the magnet/.torrent handler.
+
 ## [0.6.6] — 2026-12-21
 
 ### Changed

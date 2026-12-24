@@ -2,7 +2,8 @@
 //!
 //! `install` builds a release of this checkout and copies it into `~/.local/bin`. It only builds
 //! and copies: it never stops or starts Corrent, never touches a git remote and leaves the
-//! magnet/.torrent handler registration alone.
+//! magnet/.torrent handler registration alone. On Linux it also writes the application menu entry
+//! (`corrent.desktop`) and its icons.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -18,14 +19,18 @@ Tasks:
   install   Build a release (corrent, correntd, corrent-mpvw) and install it into ~/.local/bin
 
 Options for install:
-  --dir <folder>   Install there instead of ~/.local/bin
+  --dir <folder>   Install there instead of ~/.local/bin (adds no menu entry)
   --no-build       Skip the build and install what is in target/release
   -h, --help       Show this help
 
 The previous corrent is kept beside the new one as corrent.old for a quick rollback. A program
 that is running is renamed aside, not stopped: it keeps going until you restart it. On Windows,
 libmpv-2.dll goes into <folder>/corrent-lib, where Corrent looks for it (not beside the programs:
-the folder is on PATH, and other programs must not pick that DLL up).";
+the folder is on PATH, and other programs must not pick that DLL up).
+
+On Linux, corrent.desktop and its icons go into $XDG_DATA_HOME (~/.local/share), so Corrent is in
+the application menu. That does not make it the magnet/.torrent handler: use \"Set as default\" in
+the app for that. An existing registration is kept.";
 
 /// The packages whose binaries are installed (`corrent-mpv` builds the `corrent-mpvw` worker).
 const PACKAGES: [&str; 3] = ["corrent", "correntd", "corrent-mpv"];
@@ -34,6 +39,10 @@ const PROGRAMS: [&str; 3] = ["corrent", "correntd", "corrent-mpvw"];
 /// `corrent_mpv::LIB_DIR`: the folder beside the executable where libmpv is looked for.
 const LIB_DIR: &str = "corrent-lib";
 const LIBMPV: &str = "libmpv-2.dll";
+/// The menu entry; the app's own handler registration (src/integration/os_handler.rs) uses the same name.
+const DESKTOP: &str = "corrent.desktop";
+/// Sizes of `assets/icon/corrent-<size>.png`.
+const ICON_SIZES: [u32; 5] = [32, 64, 128, 256, 512];
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -88,6 +97,8 @@ fn install(o: InstallOptions) -> Result<()> {
         return Ok(());
     }
     let root = repo_root()?;
+    // An install into another folder is a trial or a staging copy: the menu keeps the usual one.
+    let menu_entry = o.dir.is_none() && cfg!(all(unix, not(target_os = "macos")));
     let dir = match o.dir {
         Some(d) => d,
         None => home_dir()?.join(".local").join("bin"),
@@ -121,6 +132,10 @@ fn install(o: InstallOptions) -> Result<()> {
         }
     }
 
+    if menu_entry {
+        install_menu_entry(&root, &data_home()?, &dir.join(exe(PROGRAMS[0])))?;
+    }
+
     match sha {
         Some(sha) => step(&format!("installed build {sha} into {}", dir.display())),
         None => step(&format!("installed into {}", dir.display())),
@@ -129,6 +144,74 @@ fn install(o: InstallOptions) -> Result<()> {
         println!("    note: {} is not on PATH", dir.display());
     }
     Ok(())
+}
+
+/// Writes the icons and `corrent.desktop`, which starts `app`, below `data` (`$XDG_DATA_HOME`).
+fn install_menu_entry(root: &Path, data: &Path, app: &Path) -> Result<()> {
+    let failed = |what: &str, path: &Path, e: std::io::Error| format!("could not {what} {}: {e}", path.display());
+    let app = app.to_str().ok_or_else(|| format!("{} is not UTF-8; no menu entry written", app.display()))?;
+    let template = root.join("packaging").join("linux").join(DESKTOP);
+    let template = fs::read_to_string(&template).map_err(|e| failed("read", &template, e))?;
+
+    let hicolor = data.join("icons").join("hicolor");
+    for size in ICON_SIZES {
+        let icons = hicolor.join(format!("{size}x{size}")).join("apps");
+        fs::create_dir_all(&icons).map_err(|e| failed("create", &icons, e))?;
+        let src = root.join("assets").join("icon").join(format!("corrent-{size}.png"));
+        install_file(&src, &icons.join("corrent.png"), false)?;
+    }
+
+    let apps = data.join("applications");
+    fs::create_dir_all(&apps).map_err(|e| failed("create", &apps, e))?;
+    let entry = apps.join(DESKTOP);
+    let previous = fs::read_to_string(&entry).unwrap_or_default();
+    fs::write(&entry, desktop_entry(&template, app, &previous)).map_err(|e| failed("write", &entry, e))?;
+    step(&format!("installed {}", entry.display()));
+
+    // Both only refresh caches, and desktops without the tools do without them.
+    let _ = Command::new("update-desktop-database").arg(&apps).status();
+    if hicolor.join("icon-theme.cache").is_file() {
+        let _ = Command::new("gtk-update-icon-cache").args(["-q", "-t", "-f"]).arg(&hicolor).status();
+    }
+    Ok(())
+}
+
+/// The packaged desktop file, starting `app`. `MimeType=` is only there when the `previous` file
+/// had it (the app writes it on "Set as default"): where no other program handles magnet links or
+/// .torrent files, that line alone makes Corrent their default.
+fn desktop_entry(template: &str, app: &str, previous: &str) -> String {
+    let mime = previous.lines().find(|l| l.starts_with("MimeType="));
+    let mut out = String::new();
+    for line in template.lines() {
+        if line.starts_with("Exec=") {
+            out.push_str(&format!("Exec={} %U", desktop_exec_quote(app)));
+        } else if line.starts_with("MimeType=") {
+            let Some(mime) = mime else { continue };
+            out.push_str(mime);
+        } else {
+            out.push_str(line);
+        }
+        out.push('\n');
+    }
+    out
+}
+
+/// Quotes a path for `Exec=`, the same way as `desktop_exec_quote` in src/integration/os_handler.rs:
+/// the app looks for that exact text to tell whether the registered handler is itself.
+fn desktop_exec_quote(path: &str) -> String {
+    let mut out = String::from("\"");
+    for c in path.chars() {
+        match c {
+            '"' | '`' | '$' => {
+                out.push_str("\\\\");
+                out.push(c);
+            }
+            '\\' => out.push_str("\\\\\\\\"),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
 }
 
 /// `cargo build --release` of the installed packages. Returns the commit the build is marked with.
@@ -245,6 +328,14 @@ fn home_dir() -> Result<PathBuf> {
         .ok_or_else(|| format!("{var} is not set; pass --dir <folder>"))
 }
 
+/// `$XDG_DATA_HOME`, or `~/.local/share` when it is unset or (against the specification) relative.
+fn data_home() -> Result<PathBuf> {
+    match env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|d| d.is_absolute()) {
+        Some(d) => Ok(d),
+        None => Ok(home_dir()?.join(".local").join("share")),
+    }
+}
+
 fn on_path(dir: &Path) -> bool {
     let same = |a: &Path, b: &Path| match (fs::canonicalize(a), fs::canonicalize(b)) {
         (Ok(a), Ok(b)) => a == b,
@@ -313,6 +404,29 @@ mod tests {
         assert_eq!(fs::read_to_string(&dst).unwrap(), "installed");
         assert_eq!(names(&d), ["corrent.exe"]);
         fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn menu_entry_starts_the_installed_app_and_registers_no_handler() {
+        let template = include_str!("../../packaging/linux/corrent.desktop");
+        assert!(template.contains("\nMimeType="));
+        let new = desktop_entry(template, "/home/a b/.local/bin/corrent", "");
+        assert!(new.starts_with("[Desktop Entry]\n"));
+        assert!(new.contains("\nExec=\"/home/a b/.local/bin/corrent\" %U\n"));
+        assert!(new.contains("\nIcon=corrent\n"));
+        assert!(!new.contains("MimeType="));
+
+        // What the app registered stays, whatever build it pointed to.
+        let previous = "[Desktop Entry]\nExec=\"/old/corrent\" %U\nMimeType=x-scheme-handler/magnet;\n";
+        let kept = desktop_entry(template, "/bin/corrent", previous);
+        assert!(kept.contains("\nMimeType=x-scheme-handler/magnet;\n"));
+        assert!(!kept.contains("/old/corrent"));
+    }
+
+    #[test]
+    fn exec_paths_are_quoted_like_in_the_app() {
+        assert_eq!(desktop_exec_quote("/opt/a$b"), r#""/opt/a\\$b""#);
+        assert_eq!(desktop_exec_quote(r"/opt/a\b"), r#""/opt/a\\\\b""#);
     }
 
     #[test]
