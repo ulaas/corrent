@@ -197,8 +197,12 @@ fn desktop_entry(template: &str, app: &str, previous: &str) -> String {
 }
 
 /// Quotes a path for `Exec=`, the same way as `desktop_exec_quote` in src/integration/os_handler.rs:
-/// the app looks for that exact text to tell whether the registered handler is itself.
+/// the app looks for that exact text to tell whether the registered handler is itself. A plain
+/// path stays bare, because xdg-open doesn't find a quoted program.
 fn desktop_exec_quote(path: &str) -> String {
+    if path.chars().all(|c| c.is_ascii_alphanumeric() || "/._-+".contains(c)) {
+        return path.to_string();
+    }
     let mut out = String::from("\"");
     for c in path.chars() {
         match c {
@@ -420,6 +424,7 @@ mod tests {
         let previous = "[Desktop Entry]\nExec=\"/old/corrent\" %U\nMimeType=x-scheme-handler/magnet;\n";
         let kept = desktop_entry(template, "/bin/corrent", previous);
         assert!(kept.contains("\nMimeType=x-scheme-handler/magnet;\n"));
+        assert!(kept.contains("\nExec=/bin/corrent %U\n"));
         assert!(!kept.contains("/old/corrent"));
     }
 

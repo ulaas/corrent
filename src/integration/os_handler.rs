@@ -72,8 +72,13 @@ mod imp {
     const DESKTOP: &str = "corrent.desktop";
 
     /// Quote a path for a Desktop Entry `Exec=` key: wrap in double quotes and escape `"`, `` ` ``,
-    /// `$` and `\` (backslashes are doubled again because the value is also a string).
+    /// `$` and `\` (backslashes are doubled again because the value is also a string). A plain path
+    /// stays bare: xdg-open (without a desktop environment it knows) takes the quotes as part of
+    /// the program's name, doesn't find it and opens nothing. `cargo xtask install` does the same.
     fn desktop_exec_quote(path: &str) -> String {
+        if path.chars().all(|c| c.is_ascii_alphanumeric() || "/._-+".contains(c)) {
+            return path.to_string();
+        }
         let mut out = String::from("\"");
         for c in path.chars() {
             match c {
@@ -87,6 +92,10 @@ mod imp {
         }
         out.push('"');
         out
+    }
+
+    fn exec_line(exe: &str) -> String {
+        format!("Exec={} %U", desktop_exec_quote(exe))
     }
 
     fn sandboxed() -> bool {
@@ -111,10 +120,10 @@ mod imp {
         std::fs::create_dir_all(&icon_dir)?;
         let png = crate::util::encode_png(&crate::app::icon::icon_rgba(256), 256, 256);
         std::fs::write(icon_dir.join("corrent.png"), png)?;
-        let exe = desktop_exec_quote(&exe_path());
+        let exec = exec_line(&exe_path());
         let content = format!(
             "[Desktop Entry]\nType=Application\nName=Corrent\nGenericName=BitTorrent Client\n\
-             Comment=Download and share files over BitTorrent\nExec={exe} %U\nIcon=corrent\nTerminal=false\n\
+             Comment=Download and share files over BitTorrent\n{exec}\nIcon=corrent\nTerminal=false\n\
              Categories=Network;FileTransfer;P2P;\nMimeType=x-scheme-handler/magnet;application/x-bittorrent;\n\
              StartupWMClass=corrent\nKeywords=torrent;magnet;download;p2p;\n"
         );
@@ -162,7 +171,7 @@ mod imp {
         let ours_exists = desktop_file().exists();
         if current == DESKTOP {
             let exec_ok = std::fs::read_to_string(desktop_file())
-                .map(|c| c.contains(&desktop_exec_quote(&exe_path())))
+                .map(|c| c.lines().any(|l| l == exec_line(&exe_path())))
                 .unwrap_or(false);
             if exec_ok { HandlerState::Ours } else { HandlerState::OtherPath }
         } else if current.is_empty() {
@@ -179,6 +188,19 @@ mod imp {
     }
 
     pub fn open_system_default_settings() {}
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn only_paths_that_need_it_are_quoted() {
+            // xdg-open doesn't find a quoted program.
+            assert_eq!(exec_line("/home/me/.local/bin/corrent"), "Exec=/home/me/.local/bin/corrent %U");
+            assert_eq!(exec_line("/opt/my apps/corrent"), "Exec=\"/opt/my apps/corrent\" %U");
+            assert_eq!(desktop_exec_quote("/opt/a$b"), r#""/opt/a\\$b""#);
+        }
+    }
 }
 
 // ------------------------------------------------------------------------------------ macOS

@@ -5,6 +5,12 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor v
 
 ## [Unreleased]
 
+### Fixed
+
+- Linux: magnet links and `.torrent` files opened through `xdg-open` reach Corrent on desktops other
+  than GNOME, KDE and the like. The registration quoted the program's path, which `xdg-open` can't
+  read. An existing registration is repaired the next time Corrent starts.
+
 ### Changed
 
 - On Linux, `cargo xtask install` also adds Corrent to the application menu (`corrent.desktop` and
