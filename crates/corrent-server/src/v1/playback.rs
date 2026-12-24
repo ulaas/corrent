@@ -451,7 +451,7 @@ async fn segment(
         req,
     )
     .await
-    .map_err(|e| err(ErrorCode::Internal, e.to_string()))?
+    .unwrap_or_else(|never| match never {})
     .map(axum::body::Body::new);
     res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("private, max-age=3600"));
     Ok(res)
@@ -683,7 +683,7 @@ async fn trickplay(
         req,
     )
     .await
-    .map_err(|e| err(ErrorCode::Internal, e.to_string()))?
+    .unwrap_or_else(|never| match never {})
     .map(axum::body::Body::new))
 }
 

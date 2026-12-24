@@ -166,7 +166,7 @@ async fn download_backup(
     let res = tower_http::services::ServeFile::new_with_mime(&path, &crate::static_mime("application/zip"))
         .oneshot(req)
         .await
-        .map_err(|e| err(ErrorCode::Internal, e.to_string()))?;
+        .unwrap_or_else(|never| match never {});
     let mut res = res.map(axum::body::Body::new);
     let disposition = format!("attachment; filename=\"{name}\"");
     if let Ok(v) = header::HeaderValue::from_str(&disposition) {

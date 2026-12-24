@@ -492,7 +492,7 @@ pub(crate) async fn serve_path(path: PathBuf, req: Request) -> Result<Response, 
     let res = tower_http::services::ServeFile::new_with_mime(&path, &mime)
         .oneshot(req)
         .await
-        .map_err(|e| err(ErrorCode::Internal, e.to_string()))?;
+        .unwrap_or_else(|never| match never {});
     let mut res = res.map(Body::new);
     res.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("private, max-age=3600"));
     Ok(res)
