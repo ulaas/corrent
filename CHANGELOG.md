@@ -5,6 +5,8 @@ and versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor v
 
 ## [Unreleased]
 
+## [0.6.7] — 2026-12-24
+
 ### Fixed
 
 - Linux: magnet links and `.torrent` files opened through `xdg-open` reach Corrent on desktops other
